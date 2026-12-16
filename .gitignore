@@ -1,0 +1,13 @@
+node_modules/
+android/
+.DS_Store
+*.zip
+*.apk
+lanork_dil_st_dyosu.html
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example

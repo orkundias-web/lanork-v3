@@ -1,0 +1,8 @@
+{
+  "appId": "com.lanork.app",
+  "appName": "Lanork",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

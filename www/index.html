@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Lanork">
+  <title>Lanork — Dil Stüdyosu</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body data-lang="en">
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-name">Lanork</span>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-level-lock" class="level-lock-btn" type="button" aria-haspopup="dialog" aria-label="Seviye seç">A1 ▾</button>
+
+        <div class="lang-switch" role="group" aria-label="Hedef dil seçimi">
+          <button id="lang-toggle-en" class="lang-btn is-active" type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button id="lang-toggle-de" class="lang-btn" type="button" data-lang="de" aria-pressed="false">DE</button>
+        </div>
+
+        <button id="btn-settings" class="icon-btn" type="button" aria-label="Ayarlar">⚙</button>
+      </div>
+    </header>
+
+    <div class="progress-wrap">
+      <span id="progress-text"></span>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-fill"></div>
+      </div>
+    </div>
+
+    <main id="main-content" class="main-content">
+      <section id="view-studio" class="view">
+        <div id="studio-stage" class="studio-stage"></div>
+        <div id="studio-actions" class="studio-actions"></div>
+      </section>
+
+      <section id="view-stories" class="view" hidden></section>
+
+      <section id="view-songs" class="view" hidden></section>
+
+      <section id="view-vocab" class="view" hidden></section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Ana gezinme">
+      <button id="nav-studio" class="bnav-btn is-active" type="button" data-tab="studio">
+        <span class="bnav-icon" aria-hidden="true">⚡</span>
+        <span class="bnav-label">Çalış</span>
+      </button>
+      <button id="nav-stories" class="bnav-btn" type="button" data-tab="stories">
+        <span class="bnav-icon" aria-hidden="true">📖</span>
+        <span class="bnav-label">Hikâyeler</span>
+      </button>
+      <button id="nav-songs" class="bnav-btn" type="button" data-tab="songs">
+        <span class="bnav-icon" aria-hidden="true">🎵</span>
+        <span class="bnav-label">Şarkılar</span>
+        <span id="songs-badge" class="bnav-badge" hidden>0</span>
+      </button>
+      <button id="nav-vocab" class="bnav-btn" type="button" data-tab="vocab">
+        <span class="bnav-icon" aria-hidden="true">⭐</span>
+        <span class="bnav-label">Kelimeler</span>
+        <span id="vocab-badge" class="bnav-badge" hidden>0</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="level-modal" class="modal-backdrop" hidden></div>
+  <div id="settings-modal" class="modal-backdrop" hidden></div>
+  <div id="word-popover" class="word-popover" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./dict.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./media-db.js"></script>
+  <script src="./songs-data.js"></script>
+  <script src="./songs-catalog.js"></script>
+  <script src="./songs.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

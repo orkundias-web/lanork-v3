@@ -1,0 +1,3914 @@
+/* ==========================================================================
+   Lanork — Sıcak Butik Kitapçı & Editoryal Mobil Tasarım
+   UX Sadeleştirme Reçetesi + Lanork Lyrics Studio (Şarkılar)
+   ========================================================================== */
+
+:root {
+  --bg: #FAF7F2;
+  --surface: #FFFFFF;
+  --surface-soft: #F4EFE6;
+  --surface-muted: #ECE5D9;
+  --border: #E7E0D6;
+  --border-strong: #D6CCBE;
+
+  --ink: #1C1917;
+  --text: #1C1917;
+  --ink-secondary: #57534E;
+  --muted: #57534E;
+  --ink-muted: #8A8279;
+
+  /* Varsayılan dil vurgusu: EN Teal */
+  --accent: #0F766E;
+  --accent-hover: #0C625B;
+  --accent-dark: #0B5650;
+  --accent-text: #115E59;
+  --accent-soft: #E8F5F3;
+  --accent-softer: #F2FAF8;
+  --accent-border: rgba(15, 118, 110, 0.28);
+  --accent-ring: rgba(15, 118, 110, 0.18);
+
+  /* Sıcak kehribar ışık vurgusu (Lyrics Studio) */
+  --amber: #D97706;
+  --amber-dark: #B45309;
+  --amber-soft: #FFFBEB;
+  --amber-glow: rgba(217, 119, 6, 0.22);
+
+  --hl-bg: rgba(15, 118, 110, 0.13);
+  --hl-ink: #0B5953;
+  --conn-bg: #F3EAD8;
+  --conn-ink: #7C5824;
+
+  --success: #15803D;
+  --success-soft: #ECFDF3;
+  --success-border: rgba(21, 128, 61, 0.34);
+
+  --danger: #B91C1C;
+  --danger-soft: #FEF2F2;
+  --danger-border: rgba(185, 28, 28, 0.34);
+
+  --warn: #B45309;
+  --warn-soft: #FFFBEB;
+
+  --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-xs: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-sm: 0 3px 10px rgba(28, 25, 23, 0.05);
+  --shadow-md: 0 10px 28px rgba(28, 25, 23, 0.08);
+  --shadow-lg: 0 20px 44px rgba(28, 25, 23, 0.16);
+
+  --tap-min: 44px;
+  --shell-max: 540px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body[data-lang="en"] {
+  --accent: #0F766E;
+  --accent-hover: #0C625B;
+  --accent-dark: #0B5650;
+  --accent-text: #115E59;
+  --accent-soft: #E8F5F3;
+  --accent-softer: #F2FAF8;
+  --accent-border: rgba(15, 118, 110, 0.28);
+  --accent-ring: rgba(15, 118, 110, 0.18);
+  --hl-bg: rgba(15, 118, 110, 0.13);
+  --hl-ink: #0B5953;
+}
+
+body[data-lang="de"] {
+  --accent: #C2410C;
+  --accent-hover: #A43509;
+  --accent-dark: #9A3412;
+  --accent-text: #9A3412;
+  --accent-soft: #FDF0E8;
+  --accent-softer: #FFF7F2;
+  --accent-border: rgba(194, 65, 12, 0.28);
+  --accent-ring: rgba(194, 65, 12, 0.18);
+  --hl-bg: rgba(194, 65, 12, 0.13);
+  --hl-ink: #9A3412;
+}
+
+/* ==========================================================================
+   Reset & Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  background-image: radial-gradient(circle at 12% 0%, rgba(231, 224, 214, 0.45), transparent 46%);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   App Shell & Ferah Üst Bar
+   ========================================================================== */
+
+.app-shell {
+  width: 100%;
+  max-width: var(--shell-max);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  position: relative;
+  overflow: hidden;
+  overflow-x: hidden;
+}
+
+@supports (height: 100dvh) {
+  .app-shell {
+    height: 100dvh;
+  }
+}
+
+@media (min-width: 580px) {
+  body {
+    background: #F1ECE3;
+  }
+  .app-shell {
+    box-shadow: 0 0 0 1px var(--border), var(--shadow-md);
+  }
+}
+
+.top-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+  background: rgba(250, 247, 242, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  z-index: 20;
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.22s var(--ease);
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+@media (max-width: 399px) {
+  .brand-name {
+    display: none;
+  }
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.level-lock-btn {
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease), transform 0.12s var(--ease);
+  white-space: nowrap;
+}
+
+.level-lock-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-softer);
+}
+
+.level-lock-btn:active {
+  transform: scale(0.97);
+}
+
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.lang-switch button,
+.lang-btn {
+  min-width: 38px;
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.lang-switch button.is-active,
+.lang-btn.is-active,
+body[data-lang="en"] #lang-toggle-en,
+body[data-lang="de"] #lang-toggle-de {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-xs);
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+  flex-shrink: 0;
+  transition: color 0.18s var(--ease), border-color 0.18s var(--ease), transform 0.12s var(--ease);
+}
+
+.icon-btn:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   Progress Strip (Yalnızca Çalış Sekmesinde Görünür)
+   ========================================================================== */
+
+.progress-wrap {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  background: var(--bg);
+  border-bottom: 1px solid rgba(231, 224, 214, 0.7);
+}
+
+#progress-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.progress-track {
+  flex: 1;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+#progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width 0.35s var(--ease), background-color 0.25s var(--ease);
+}
+
+/* ==========================================================================
+   Main Content & 4 View Panels
+   ========================================================================== */
+
+.main-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 14px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.view {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 0 auto;
+}
+
+#view-studio {
+  min-height: 100%;
+}
+
+.studio-stage {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.studio-actions {
+  margin-top: auto;
+  padding-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(to top, var(--bg) 78%, rgba(250, 247, 242, 0));
+  padding-bottom: 2px;
+  z-index: 8;
+}
+
+/* ==========================================================================
+   Sade Stüdyo Kartı (Slim Header, Hidden Mask, ⋯ Menu, Tense Inline)
+   ========================================================================== */
+
+.study-card,
+.studio-card,
+.done-card,
+.done-state,
+.level-complete-state,
+.empty-vocab-card,
+.vocab-fc-card,
+.vocab-quiz-card,
+.vocab-done-card,
+.empty-state {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 18px 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: relative;
+  min-width: 0;
+}
+
+/* Tek satır üst bağlam başlığı */
+.card-header-slim {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(231, 224, 214, 0.7);
+}
+
+.card-header-context {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-header-context .card-context-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Kart içi ⋯ açılır menü */
+.card-more-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.card-more-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.card-more-btn:hover,
+.card-more-btn[aria-expanded="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.card-more-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 210px;
+  max-width: min(260px, calc(100vw - 40px));
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 40;
+  animation: fadeIn 0.14s var(--ease);
+}
+
+.card-more-menu button,
+.card-more-item {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background-color 0.14s var(--ease), color 0.14s var(--ease);
+}
+
+.card-more-menu button:hover,
+.card-more-item:hover {
+  background: var(--surface-soft);
+}
+
+.card-more-menu button.is-active,
+.card-more-item.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.card-more-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 6px;
+}
+
+/* Badges */
+.card-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.badge-level,
+.badge-story,
+.badge-new,
+.badge-review,
+.badge-due,
+.done-badge,
+.story-num,
+.story-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.badge-level,
+.done-badge,
+.story-num {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.badge-story,
+.story-progress-pill {
+  background: var(--surface-soft);
+  color: var(--ink-secondary);
+}
+
+.badge-new {
+  background: #ECFCCB;
+  color: #3F6212;
+}
+
+.badge-review,
+.badge-due {
+  background: #FEF3C7;
+  color: #92400E;
+}
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.card-tr {
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.card-audio-first,
+.card-audio-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-audio-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  padding: 7px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  min-height: 40px;
+  transition: background-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+
+.btn-audio-inline:hover {
+  background: var(--accent-softer);
+}
+
+.btn-audio-inline:active {
+  transform: scale(0.97);
+}
+
+.btn-audio-inline.is-playing {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-color: var(--accent);
+}
+
+/* Tıklanabilir gizli çeviri maskesi */
+.card-hidden-mask {
+  background: var(--bg);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 26px 18px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--ink-secondary);
+  font-size: 0.92rem;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.card-hidden-mask:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-softer);
+  color: var(--accent);
+}
+
+.card-hidden-mask:active {
+  transform: scale(0.99);
+}
+
+.target-text,
+.card-target {
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 5.2vw, 25px);
+  line-height: 1.56;
+  font-weight: 500;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.tr-text {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  background: var(--surface-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 10px 13px;
+  margin: 0;
+  transition: opacity 0.2s var(--ease), filter 0.2s var(--ease);
+}
+
+.tr-text.is-hidden,
+.tr-text.is-blurred {
+  filter: blur(6px);
+  user-select: none;
+  cursor: pointer;
+}
+
+.card-hint-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.card-tap-hint {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+/* Alt 3'lü ince zaman kıyaslama satırı */
+.tense-inline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 3px;
+  margin-top: 2px;
+}
+
+.tense-inline button,
+.tense-inline-btn {
+  min-height: 34px;
+  padding: 5px 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.tense-inline button:hover,
+.tense-inline-btn:hover {
+  color: var(--ink);
+}
+
+.tense-inline button.is-active,
+.tense-inline-btn.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Grammar Highlights & Connectors */
+.hl {
+  background: var(--hl-bg);
+  color: var(--hl-ink);
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.conn {
+  background: var(--conn-bg);
+  color: var(--conn-ink);
+  padding: 1px 5px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Tappable Word Tokens */
+.word-tok {
+  display: inline;
+  padding: 1px 3px;
+  margin: 0 -1px;
+  border-radius: 6px;
+  cursor: pointer;
+  border-bottom: 1.5px dotted rgba(87, 83, 78, 0.35);
+  transition: background-color 0.14s var(--ease), color 0.14s var(--ease), border-color 0.14s var(--ease);
+}
+
+.word-tok:hover {
+  background: var(--accent-soft);
+  border-bottom-color: var(--accent);
+}
+
+.word-tok.is-tapped {
+  background: var(--accent);
+  color: #FFFFFF;
+  border-bottom-color: transparent;
+}
+
+/* ==========================================================================
+   Cloze (Boşluk Doldurma)
+   ========================================================================== */
+
+.cloze-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  min-height: 32px;
+  padding: 0 10px;
+  margin: 0 3px;
+  border-radius: 9px;
+  border: 2px dashed var(--accent);
+  background: var(--accent-softer);
+  color: var(--accent);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  vertical-align: baseline;
+  transition: all 0.2s var(--ease);
+}
+
+.cloze-blank.is-filled {
+  border-style: solid;
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.cloze-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.cloze-opt {
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+
+.cloze-opt:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-softer);
+}
+
+.cloze-opt:active {
+  transform: scale(0.98);
+}
+
+.cloze-opt.is-correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.cloze-opt.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* ==========================================================================
+   Parallel Reading Mode
+   ========================================================================== */
+
+.parallel-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.parallel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  box-shadow: var(--shadow-xs);
+}
+
+.story-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.step-btn {
+  min-width: 38px;
+  min-height: 38px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.story-stepper-title {
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.par-story-kicker {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.par-story-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.par-story-sub {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.parallel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.parallel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.parallel-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.parallel-item.is-active {
+  border-color: var(--accent);
+  background: var(--accent-softer);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.par-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.par-idx {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--accent-text);
+}
+
+.par-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.par-btn {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  min-height: 34px;
+}
+
+.parallel-en,
+.par-target {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.62;
+  color: var(--ink);
+}
+
+.parallel-tr,
+.par-tr {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  padding-top: 7px;
+  border-top: 1px solid var(--surface-muted);
+  transition: filter 0.2s var(--ease), opacity 0.2s var(--ease);
+}
+
+.parallel-tr.is-blurred,
+.par-tr-hidden {
+  filter: blur(5px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.par-tr-hidden.is-revealed {
+  filter: none;
+  user-select: auto;
+}
+
+/* ==========================================================================
+   Buttons & Shared Controls
+   ========================================================================== */
+
+.btn {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: var(--radius-md);
+  font-size: 14.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.12s var(--ease);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-xs);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--accent-softer);
+  color: var(--accent);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-secondary);
+  border: 1px solid transparent;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.btn-hard {
+  background: var(--surface-soft);
+  color: var(--ink-secondary);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 2px 0 #DDD4C6;
+}
+
+.btn-good {
+  background: var(--accent);
+  color: #FFFFFF;
+  border: none;
+  box-shadow: 0 2px 0 var(--accent-dark);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid var(--danger-border);
+}
+
+.segment-switch,
+.pill-group,
+.seg-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  padding: 3px;
+  border-radius: var(--radius-md);
+  max-width: 100%;
+}
+
+.segment-switch {
+  width: 100%;
+}
+
+.segment-switch button,
+.pill-group button,
+.seg-btn {
+  flex: 1;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.segment-switch button.is-active,
+.pill-group button.is-active,
+.seg-btn.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+/* Done & Empty States */
+.done-card,
+.done-state,
+.level-complete-state,
+.empty-vocab-card,
+.vocab-done-card,
+.empty-state {
+  text-align: center;
+  align-items: center;
+  padding: 28px 20px;
+  gap: 10px;
+}
+
+.done-title,
+.done-card h2,
+.done-card h3 {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  line-height: 1.3;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+}
+
+.done-desc,
+.done-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  max-width: 38ch;
+}
+
+.done-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   Sade Hikâyeler (Tek Tıklanabilir Kart)
+   ========================================================================== */
+
+.stories-header,
+.vocab-header,
+.songs-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.view-title {
+  font-family: var(--font-serif);
+  font-size: 1.32rem;
+  font-weight: 700;
+  margin: 0 0 3px;
+  color: var(--ink);
+}
+
+.view-sub {
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.stories-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 480px) {
+  .stories-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.story-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.18s var(--ease), transform 0.14s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.story-card:hover {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.story-card:active {
+  transform: scale(0.985);
+}
+
+.story-card.is-current {
+  border-color: var(--accent);
+  background: var(--accent-softer);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.story-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.story-card-title,
+.story-card h3,
+.story-card h4 {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.35;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+}
+
+.story-card-sub {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.story-card-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.story-progress-bar,
+.mini-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.story-progress-fill,
+.mini-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transition: width 0.3s var(--ease);
+}
+
+.story-all-meta {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+/* ==========================================================================
+   Sade Kelimeler (Tek Büyük Tekrar Et CTA + İzole Arama + Kompakt Satırlar)
+   ========================================================================== */
+
+.vocab-cta-card,
+.vocab-review-cta {
+  width: 100%;
+  background: var(--accent);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  box-shadow: 0 6px 18px var(--accent-ring);
+  transition: background-color 0.18s var(--ease), transform 0.12s var(--ease);
+}
+
+.vocab-cta-card:hover,
+.vocab-review-cta:hover {
+  background: var(--accent-hover);
+}
+
+.vocab-cta-card:active,
+.vocab-review-cta:active {
+  transform: scale(0.985);
+}
+
+.vocab-cta-title {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.vocab-cta-sub {
+  font-size: 0.8rem;
+  opacity: 0.88;
+  margin-top: 2px;
+}
+
+.vocab-cta-pill {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.82rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.vocab-search-row {
+  position: relative;
+}
+
+.vocab-search-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 0.92rem;
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.vocab-search-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.vocab-search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.vocab-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 3px;
+}
+
+.vocab-tabs button {
+  flex: 1;
+  min-height: 38px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  transition: all 0.18s var(--ease);
+}
+
+.vocab-tabs button.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow-xs);
+}
+
+.vocab-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vocab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vocab-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow-xs);
+}
+
+.vocab-row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.vocab-row-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.vocab-row-word {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.vocab-row-tr {
+  font-size: 0.85rem;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.vocab-row-sent {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vocab-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.vocab-card,
+.vocab-fc-card,
+.vocab-quiz-card {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 200px;
+}
+
+.vfc-meta {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--accent-text);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.vfc-word-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.vfc-word {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 700;
+}
+
+.vfc-tr {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+
+.vfc-sentence {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  color: var(--ink-secondary);
+  background: var(--bg);
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  width: 100%;
+}
+
+.vfc-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  width: 100%;
+}
+
+.quiz-opt {
+  min-height: 46px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow-xs);
+  transition: all 0.16s var(--ease);
+}
+
+.quiz-opt:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-softer);
+}
+
+.quiz-opt.is-correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.quiz-opt.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.quiz-feedback {
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ==========================================================================
+   ŞARKILAR — LANORK LYRICS STUDIO & KELİME ÜSTÜ KAYAN IŞIK
+   ========================================================================== */
+
+.songs-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.song-pill-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+  max-width: 100%;
+}
+
+.song-pill-list::-webkit-scrollbar {
+  display: none;
+}
+
+.song-pill {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease), color 0.16s var(--ease);
+}
+
+.song-pill:hover {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.song-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.song-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.song-card {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 15px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease), transform 0.12s var(--ease);
+}
+
+.song-card:hover {
+  border-color: rgba(217, 119, 6, 0.45);
+  box-shadow: var(--shadow-sm);
+}
+
+.song-card:active {
+  transform: scale(0.985);
+}
+
+.song-card.is-active {
+  border-color: var(--amber);
+  background: var(--amber-soft);
+  box-shadow: 0 0 0 3px var(--amber-glow);
+}
+
+.song-card-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+  color: var(--amber-dark);
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.song-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.song-card-title {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-card-meta {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.song-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* YouTube Kutusu */
+.yt-player-wrap {
+  width: 100%;
+  min-height: 210px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: #1C1917;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+.yt-player-wrap iframe,
+.yt-player-wrap > div {
+  width: 100%;
+  height: 210px;
+  min-height: 210px;
+  border: 0;
+  display: block;
+}
+
+/* Oynatıcı Çubuğu */
+.song-player-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.song-player-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.song-player-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.song-player-title {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-player-artist {
+  font-size: 0.8rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-seek-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.song-seek-bar {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  accent-color: var(--amber);
+  cursor: pointer;
+  margin: 0;
+}
+
+.song-time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+
+.song-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.song-ctrl-btn {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 11px;
+  border-radius: var(--radius-md);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+
+.song-ctrl-btn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-muted);
+}
+
+.song-ctrl-btn:active {
+  transform: scale(0.96);
+}
+
+.song-ctrl-btn.is-active {
+  background: var(--amber-soft);
+  border-color: rgba(217, 119, 6, 0.4);
+  color: var(--amber-dark);
+}
+
+.song-play-btn {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  background: var(--amber);
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+  transition: background-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+
+.song-play-btn:hover {
+  background: var(--amber-dark);
+}
+
+.song-play-btn:active {
+  transform: scale(0.96);
+}
+
+/* Söz Sahnesi & Kelime Üstü Kayan Kehribar Işık Noktası */
+.lyrics-stage {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 18px 14px 22px;
+  box-shadow: var(--shadow-sm);
+  overflow-x: hidden;
+  min-width: 0;
+}
+
+.reading-bead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #D97706;
+  box-shadow: 0 0 10px 4px rgba(217, 119, 6, 0.45), 0 0 22px 8px rgba(245, 158, 11, 0.22);
+  pointer-events: none;
+  will-change: transform;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  z-index: 5;
+}
+
+.reading-bead.is-hidden {
+  opacity: 0;
+}
+
+.lyrics-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.song-line {
+  padding: 11px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  opacity: 0.45;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: opacity 0.22s var(--ease), background-color 0.22s var(--ease), border-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+}
+
+.song-line:hover {
+  opacity: 0.78;
+}
+
+.song-line.is-active {
+  opacity: 1;
+  background: rgba(245, 158, 11, 0.08);
+  border-color: rgba(217, 119, 6, 0.24);
+  box-shadow: 0 3px 12px rgba(217, 119, 6, 0.07);
+}
+
+.song-target {
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 1.72;
+  color: var(--ink-secondary);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.song-line.is-active .song-target {
+  color: var(--ink);
+}
+
+.song-tr {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--ink-muted);
+  min-width: 0;
+  overflow-wrap: break-word;
+  transition: filter 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.song-line.is-active .song-tr {
+  color: var(--ink-secondary);
+}
+
+/* Tıklanabilir Şarkı Kelimesi */
+.song-word {
+  display: inline-block;
+  padding: 1px 2px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: color 140ms var(--ease), text-shadow 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+.song-word:hover {
+  background: rgba(217, 119, 6, 0.12);
+  color: var(--ink);
+}
+
+.song-word.is-active {
+  color: #1C1917;
+  font-weight: 700;
+  text-shadow: 0 0 12px rgba(217, 119, 6, 0.25);
+}
+
+.song-word.is-tapped {
+  background: var(--accent);
+  color: #FFFFFF;
+  text-shadow: none;
+}
+
+/* Yan Yana Düzen (Side-by-Side) */
+.lyrics-lines.layout-side .song-line {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+.lyrics-lines.layout-side .song-target {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.lyrics-lines.layout-side .song-tr {
+  font-size: 13px;
+  line-height: 1.5;
+  border-left: 1px solid var(--border);
+  padding-left: 8px;
+}
+
+/* Bulanık Türkçe Çeviri (Blur-to-Reveal) */
+.lyrics-lines.tr-blur .song-tr {
+  filter: blur(5px);
+  cursor: pointer;
+  user-select: none;
+}
+
+.lyrics-lines.tr-blur .song-tr.is-revealed {
+  filter: none;
+  user-select: auto;
+}
+
+/* Gün 3 Boşluk Doldurma Hapı */
+.song-cloze-blank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
+  min-height: 28px;
+  padding: 1px 10px;
+  margin: 0 2px;
+  border-radius: var(--radius-pill);
+  border: 1.5px dashed var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber-dark);
+  font-family: var(--font-serif);
+  font-size: 0.94em;
+  font-weight: 700;
+  vertical-align: baseline;
+  cursor: pointer;
+  transition: all 0.18s var(--ease);
+}
+
+.song-cloze-blank:hover {
+  background: #FEF3C7;
+}
+
+.song-cloze-blank.is-filled,
+.song-cloze-blank.is-correct {
+  border-style: solid;
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.song-cloze-blank.is-wrong {
+  border-style: solid;
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* + Şarkı Ekle Modalı & Form Elemanları */
+.song-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 14px;
+  transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.form-textarea {
+  min-height: 96px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.file-drop-zone {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  padding: 16px 14px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+}
+
+.file-drop-zone:hover {
+  border-color: var(--accent);
+  background: var(--accent-softer);
+  color: var(--accent);
+}
+
+/* Tap-to-Sync Büyük Dokunma Butonu */
+.tap-sync-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.tap-sync-preview {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  color: var(--ink);
+  text-align: center;
+}
+
+.tap-sync-pad {
+  width: 100%;
+  min-height: 88px;
+  padding: 16px 20px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #D97706, #B45309);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-shadow: 0 6px 20px rgba(217, 119, 6, 0.3);
+  user-select: none;
+  touch-action: manipulation;
+  transition: transform 0.08s var(--ease), box-shadow 0.12s var(--ease), filter 0.12s var(--ease);
+}
+
+.tap-sync-pad:active {
+  transform: scale(0.97);
+  box-shadow: 0 2px 8px rgba(217, 119, 6, 0.25);
+  filter: brightness(0.95);
+}
+
+.tap-sync-sub {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.88;
+}
+
+/* ==========================================================================
+   Dengeli 4 Sekmeli Alt Menü (360px Sıfır Taşma)
+   ========================================================================== */
+
+.bottom-nav {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 8px max(8px, env(safe-area-inset-bottom));
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border);
+  z-index: 20;
+  width: 100%;
+  overflow: hidden;
+}
+
+.bnav-btn {
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 4px;
+  border-radius: var(--radius-md);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink-secondary);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  position: relative;
+  transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.bnav-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.bnav-icon {
+  font-size: 18px;
+  line-height: 1.15;
+  display: block;
+}
+
+.bnav-label {
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bnav-badge {
+  position: absolute;
+  top: 5px;
+  right: 14%;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.2);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Word Popover
+   ========================================================================== */
+
+.word-popover {
+  position: fixed;
+  left: 50%;
+  bottom: max(76px, calc(70px + env(safe-area-inset-bottom)));
+  transform: translateX(-50%);
+  width: min(calc(100vw - 24px), 420px);
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-lg);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: popUp 0.18s var(--ease);
+}
+
+.wp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wp-word {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.wp-tr {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  line-height: 1.4;
+}
+
+.wp-close {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  color: var(--ink-secondary);
+  font-size: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wp-close:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.wp-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.wp-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.16s var(--ease);
+}
+
+.wp-btn:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-softer);
+  color: var(--accent);
+}
+
+.wp-btn.is-saved {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   Modals & Settings Drawer
+   ========================================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 25, 23, 0.48);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 12px max(12px, env(safe-area-inset-bottom));
+  z-index: 80;
+  animation: fadeIn 0.16s var(--ease);
+}
+
+@media (min-width: 580px) {
+  .modal-backdrop {
+    align-items: center;
+  }
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 20px 18px 22px;
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: sheetUp 0.22s var(--ease);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modal-sheet h2,
+.modal-sheet h3 {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  margin: 0;
+  color: var(--ink);
+}
+
+.modal-note {
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.level-card {
+  min-height: 76px;
+  padding: 13px 14px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: all 0.16s var(--ease);
+}
+
+.level-card:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-softer);
+}
+
+.level-card.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.lo-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.lo-code {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.lo-name {
+  font-size: 0.78rem;
+  opacity: 0.82;
+}
+
+.lo-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lo-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.settings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.setting-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.setting-desc {
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.setting-danger {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+/* ==========================================================================
+   Toast
+   ========================================================================== */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(80px, calc(74px + env(safe-area-inset-bottom)));
+  transform: translate(-50%, 14px);
+  padding: 11px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: #FAF7F2;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 100;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.toast.is-visible,
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ==========================================================================
+   Animations & Reduced Motion
+   ========================================================================== */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popUp {
+  from { opacity: 0; transform: translate(-50%, 10px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reading-bead {
+    transition: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   QA Polish: Word Popover, Parallel Reading & Unified Tactile Buttons
+   ========================================================================== */
+.word-popover {
+  bottom: auto;
+  right: auto;
+  transform: none;
+  width: min(calc(100vw - 24px), 340px);
+  max-height: 220px;
+}
+
+.studio-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  border: none;
+  box-shadow: 0 3px 0 var(--accent-dark);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--accent-dark);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 2px 0 var(--border);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.btn-icon-sq {
+  width: 46px;
+  min-width: 46px;
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+.btn-grow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.vocab-cta-btn {
+  margin-bottom: 12px;
+}
+
+.par-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.par-topbar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.par-back-btn,
+.par-tr-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.par-tr-toggle.is-active,
+.par-tr-toggle[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.par-tense-row,
+.tense-inline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 0 10px;
+  flex-wrap: wrap;
+}
+
+.tense-inline-btn,
+.par-tense-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tense-inline-btn.is-active,
+.par-tense-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+
+/* ==========================================================================
+   Paralel Okuma Üst Bar Düzeltmesi (390px Tek Satır Garantisi)
+   ========================================================================== */
+
+.parallel-wrap {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.parallel-header,
+.parallel-topbar,
+.par-topbar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-xs);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.parallel-header .par-story-title,
+.parallel-header .par-topbar-title,
+.parallel-topbar .par-topbar-title,
+.par-topbar .par-topbar-title,
+.par-topbar-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.par-back-btn,
+.par-tr-toggle {
+  flex-shrink: 0;
+  white-space: nowrap;
+  min-height: 34px;
+  padding: 5px 9px;
+}
+
+.parallel-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.parallel-subrow .tense-inline {
+  margin: 0;
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+
+.par-listen-all {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   YENİ PLAYLIST STÜDYOSU (Sıcak Butik Kitapçı · 390px Mobil + 1280px Masaüstü)
+   ========================================================================== */
+
+#view-songs,
+.songs-view,
+.songs-studio-shell,
+.songs-smart-bar,
+.songs-ingest-status,
+.songs-player-card,
+.songs-lyrics-card,
+.songs-lyrics-stage,
+.songs-queue-card,
+.songs-queue-list,
+.songs-offline-details {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* 1. Tek Satırlık Akıllı Yapıştırma Çubuğu */
+.songs-smart-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  background: #FDFBF7;
+  border: 1px solid #E5DDD0;
+  border-radius: 14px;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.04);
+  transition: border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.songs-smart-bar:focus-within {
+  border-color: #0F766E;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+}
+
+#songs-smart-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font-size: 13.5px;
+  line-height: 1.35;
+  color: #1C1917;
+  padding: 6px 8px;
+  outline: none;
+}
+
+#songs-smart-input:focus-visible {
+  outline: none;
+}
+
+#songs-smart-input::placeholder {
+  color: #8A8279;
+}
+
+#songs-smart-add {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
+  background: #0F766E;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.22);
+  transition: background-color 0.16s var(--ease), transform 0.12s var(--ease), opacity 0.16s var(--ease);
+}
+
+#songs-smart-add:hover:not(:disabled) {
+  background: #0C625B;
+}
+
+#songs-smart-add:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+#songs-smart-add:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#songs-mp3-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 10px;
+  background: #EFE9DD;
+  color: #1C1917;
+  font-size: 15px;
+  font-weight: 700;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+
+#songs-mp3-btn:hover {
+  background: #E5DDD0;
+}
+
+#songs-mp3-btn:active {
+  transform: scale(0.95);
+}
+
+/* 2. Durum / İçe Aktarma Şeridi */
+.songs-ingest-status {
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #E5DDD0;
+  background: #FDFBF7;
+  color: #1C1917;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.songs-ingest-status.is-info,
+.songs-ingest-status.is-success,
+.songs-ingest-status.is-warn,
+.songs-ingest-status.is-error {
+  display: flex;
+}
+
+.songs-ingest-status.is-info {
+  background: #F2FAF8;
+  border-color: rgba(15, 118, 110, 0.28);
+  color: #115E59;
+}
+
+.songs-ingest-status.is-success {
+  background: #ECFDF3;
+  border-color: rgba(21, 128, 61, 0.3);
+  color: #15803D;
+}
+
+.songs-ingest-status.is-warn {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+.songs-ingest-status.is-error {
+  background: #FEF2F2;
+  border-color: rgba(185, 28, 28, 0.3);
+  color: #B91C1C;
+}
+
+.songs-ingest-row,
+.songs-ingest-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.songs-ingest-msg,
+.songs-ingest-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.songs-ingest-status button,
+.songs-ingest-stop {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: rgba(28, 25, 23, 0.08);
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s var(--ease);
+}
+
+.songs-ingest-status button:hover,
+.songs-ingest-stop:hover {
+  background: rgba(28, 25, 23, 0.14);
+}
+
+.songs-ingest-progress {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(28, 25, 23, 0.1);
+  overflow: hidden;
+  appearance: none;
+  border: none;
+}
+
+.songs-ingest-progress > div,
+.songs-ingest-progress > span,
+.songs-ingest-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #0F766E;
+  transition: width 0.25s var(--ease);
+}
+
+.songs-ingest-status.is-warn .songs-ingest-progress > div,
+.songs-ingest-status.is-warn .songs-ingest-progress > span,
+.songs-ingest-status.is-warn .songs-ingest-progress-fill {
+  background: #D97706;
+}
+
+.songs-ingest-progress::-webkit-progress-bar {
+  background: rgba(28, 25, 23, 0.1);
+  border-radius: 999px;
+}
+
+.songs-ingest-progress::-webkit-progress-value {
+  background: #0F766E;
+  border-radius: 999px;
+}
+
+/* 3. Playlist Oynatıcı Kartı */
+.songs-player-card {
+  background: #FFFFFF;
+  border: 1px solid #E7E0D6;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(28, 25, 23, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+.songs-video-wrap {
+  width: 100%;
+  height: 205px;
+  background: #141210;
+  position: relative;
+  overflow: hidden;
+}
+
+.songs-video-wrap iframe,
+.songs-video-wrap video,
+.songs-video-wrap > div {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.songs-video-wrap audio {
+  width: calc(100% - 24px);
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+}
+
+.songs-now-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px 4px;
+  min-width: 0;
+}
+
+.songs-now-info {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.songs-now-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #1C1917;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.songs-now-artist {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #57534E;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.songs-now-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.songs-transport-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.btn-transport {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 999px;
+  background: #F4EFE6;
+  border: 1px solid #E5DDD0;
+  color: #1C1917;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+
+.btn-transport:hover:not(:disabled) {
+  background: #ECE5D9;
+  border-color: #D6CCBE;
+}
+
+.btn-transport:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.btn-transport:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-transport.is-active {
+  background: #E6F4F1;
+  border-color: rgba(15, 118, 110, 0.35);
+  color: #0F766E;
+}
+
+.btn-transport-play {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 999px;
+  background: #0F766E;
+  color: #FFFFFF;
+  border: none;
+  font-size: 17px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+  transition: background-color 0.16s var(--ease), transform 0.12s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.btn-transport-play:hover:not(:disabled) {
+  background: #0C625B;
+}
+
+.btn-transport-play:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.btn-transport-random {
+  height: 40px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FDE68A;
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(217, 119, 6, 0.14);
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease), transform 0.12s var(--ease);
+}
+
+.btn-transport-random:hover:not(:disabled) {
+  background: #FDE68A;
+  border-color: #F59E0B;
+}
+
+.btn-transport-random:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn-transport-random.is-active {
+  background: #D97706;
+  color: #FFFFFF;
+  border-color: #B45309;
+}
+
+.songs-finetune-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid #F0EAE0;
+  background: #FDFBF7;
+  font-size: 12px;
+  color: #57534E;
+  flex-wrap: wrap;
+}
+
+.songs-finetune-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.songs-finetune-bar button {
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid #E5DDD0;
+  color: #1C1917;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.songs-finetune-bar button:hover {
+  border-color: #0F766E;
+  color: #0F766E;
+}
+
+.songs-finetune-bar button.is-active {
+  background: #E6F4F1;
+  border-color: rgba(15, 118, 110, 0.35);
+  color: #0F766E;
+}
+
+/* 4. Canlı EN–TR Söz Alanı */
+.songs-lyrics-card {
+  background: #FFFFFF;
+  border: 1px solid #E7E0D6;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(28, 25, 23, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+
+.songs-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin: 10px 12px 0;
+  background: #F4EFE6;
+  border: 1px solid #E7E0D6;
+  border-radius: 12px;
+}
+
+.songs-mode-tabs button {
+  min-height: 32px;
+  padding: 4px 6px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #57534E;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.songs-mode-tabs button:hover {
+  color: #1C1917;
+}
+
+.songs-mode-tabs button.is-active {
+  background: #FFFFFF;
+  color: #0F766E;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.08);
+}
+
+.songs-lyrics-stage {
+  position: relative;
+  max-height: 340px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lyric-line {
+  opacity: 0.5;
+  padding: 10px 12px;
+  border-left: 3px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  transition: opacity 0.2s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.lyric-line:hover {
+  opacity: 0.8;
+}
+
+.lyric-line.is-active {
+  opacity: 1;
+  background: #FBF5EA;
+  border-left: 3px solid #D97706;
+  border-radius: 10px;
+}
+
+.lyric-en {
+  font-family: var(--font-serif);
+  font-size: 16.5px;
+  line-height: 1.7;
+  color: #1C1917;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.lyric-tr {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #57534E;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Yan Yana Modu (54% EN / 46% TR) */
+.mode-side .lyric-line {
+  display: grid;
+  grid-template-columns: minmax(0, 54%) minmax(0, 46%);
+  gap: 10px;
+  align-items: baseline;
+}
+
+.mode-side .lyric-en {
+  font-size: 14.5px;
+  line-height: 1.62;
+}
+
+.mode-side .lyric-tr {
+  font-size: 12.5px;
+  line-height: 1.48;
+  padding-left: 9px;
+  border-left: 1px solid #E7E0D6;
+}
+
+/* TR Bulanık Modu */
+.mode-blur .lyric-tr {
+  filter: blur(5px);
+  transition: filter 0.2s ease;
+  user-select: none;
+  cursor: pointer;
+}
+
+.mode-blur .lyric-tr.is-revealed,
+.mode-blur .lyric-tr:hover,
+.mode-blur .lyric-tr:active,
+.mode-blur .lyric-line:hover .lyric-tr {
+  filter: none;
+  user-select: auto;
+}
+
+/* Tıklanabilir Kelime & Üstündeki Sıcak Kehribar Işık Noktası */
+.song-word {
+  position: relative;
+  display: inline-block;
+  padding: 2px 2px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+}
+
+.song-word:hover {
+  background: rgba(245, 158, 11, 0.12);
+  color: #1C1917;
+}
+
+.song-word.is-active {
+  background: rgba(245, 158, 11, 0.16);
+  color: #1C1917;
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.song-word.is-tapped {
+  background: #0F766E;
+  color: #FFFFFF;
+}
+
+.reading-bead {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #D97706;
+  box-shadow: 0 0 8px 3px rgba(217, 119, 6, 0.5), 0 0 16px 6px rgba(245, 158, 11, 0.24);
+  pointer-events: none;
+  z-index: 6;
+}
+
+.song-word > .reading-bead {
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* 5. Playlist Kuyruğu */
+.songs-queue-card {
+  background: #FFFFFF;
+  border: 1px solid #E7E0D6;
+  border-radius: 18px;
+  padding: 12px;
+  box-shadow: 0 6px 20px rgba(28, 25, 23, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.songs-queue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 2px 2px 0;
+}
+
+.songs-queue-title {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: #1C1917;
+  margin: 0;
+}
+
+.songs-queue-count {
+  font-size: 12px;
+  font-weight: 700;
+  color: #57534E;
+  background: #F4EFE6;
+  padding: 2px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.songs-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.song-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #F0EAE0;
+  border-left: 3px solid transparent;
+  background: #FDFBF7;
+  cursor: pointer;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  transition: background-color 0.16s var(--ease), border-color 0.16s var(--ease);
+}
+
+.song-queue-item:hover {
+  background: #F6F1E7;
+}
+
+.song-queue-item.is-active {
+  background: #FBF3E4;
+  border-color: #F3E2C3;
+  border-left: 3px solid #D97706;
+}
+
+.song-queue-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.song-queue-title {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: #1C1917;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-queue-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #57534E;
+  min-width: 0;
+}
+
+.song-queue-artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.song-queue-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* 3 Çubuklu Animasyonlu Kehribar Ekolayzır */
+.song-eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  width: 15px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.song-eq-bars span,
+.song-eq-bars i {
+  display: block;
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background: #D97706;
+  animation: songEqBounce 0.9s ease-in-out infinite;
+}
+
+.song-eq-bars span:nth-child(1),
+.song-eq-bars i:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.song-eq-bars span:nth-child(2),
+.song-eq-bars i:nth-child(2) {
+  animation-delay: 0.22s;
+  height: 12px;
+}
+
+.song-eq-bars span:nth-child(3),
+.song-eq-bars i:nth-child(3) {
+  animation-delay: 0.44s;
+  height: 8px;
+}
+
+@keyframes songEqBounce {
+  0%, 100% {
+    height: 4px;
+  }
+  50% {
+    height: 14px;
+  }
+}
+
+/* Rozetler */
+.badge-synced {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #E6F4F1;
+  color: #0F766E;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge-srs {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #F4EFE6;
+  color: #57534E;
+  border: 1px solid #E5DDD0;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge-srs.is-due {
+  background: #FFFBEB;
+  color: #92400E;
+  border-color: #D97706;
+}
+
+.song-remove-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 8px;
+  background: transparent;
+  color: #8A8279;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.song-remove-btn:hover {
+  background: #FEF2F2;
+  color: #B91C1C;
+}
+
+/* Katlanabilir Çevrimdışı 3 Demo */
+.songs-offline-details {
+  background: #FDFBF7;
+  border: 1px solid #E7E0D6;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.songs-offline-details > summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #57534E;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  user-select: none;
+}
+
+.songs-offline-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.songs-offline-details > summary::after {
+  content: '▾';
+  font-size: 12px;
+  color: #8A8279;
+  transition: transform 0.18s var(--ease);
+}
+
+.songs-offline-details[open] > summary::after {
+  transform: rotate(180deg);
+}
+
+.songs-offline-details[open] > summary {
+  margin-bottom: 8px;
+  color: #1C1917;
+}
+
+/* 6. 390px Mobil ve 1280px Masaüstü İnce Ayarları (0px Yatay Taşma) */
+@media (max-width: 400px) {
+  .songs-smart-bar {
+    gap: 5px;
+    padding: 4px;
+  }
+
+  #songs-smart-add {
+    padding: 0 10px;
+    font-size: 12.5px;
+  }
+
+  .songs-transport-bar {
+    gap: 6px;
+    padding: 9px 8px;
+  }
+
+  .btn-transport {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+
+  .btn-transport-play {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+
+  .btn-transport-random {
+    height: 38px;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+
+  .songs-mode-tabs button {
+    font-size: 11.5px;
+    padding: 4px 4px;
+  }
+
+  .mode-side .lyric-line {
+    gap: 8px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .songs-video-wrap {
+    height: 220px;
+  }
+
+  .songs-lyrics-stage {
+    max-height: 380px;
+  }
+}
+
+/* QA v3.1 contrast safeguard */
+.song-word.is-tapped,
+.song-word.is-passed.is-tapped,
+.song-word.is-active.is-tapped {
+  background: var(--accent, #0F766E) !important;
+  color: #FFFFFF !important;
+}
+
+/* YouTube Error 153 Akıllı Ses Yedeği Kartı */
+.song-yt-fallback-rich {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  height: 100%;
+  min-height: 205px;
+  padding: 14px 16px;
+  background: linear-gradient(145deg, #241F1B 0%, #171412 100%);
+  color: #FAF7F2;
+  text-align: left;
+  box-sizing: border-box;
+}
+.song-fb-top { display: flex; flex-direction: column; gap: 4px; }
+.song-fb-badge {
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.22);
+  color: #FCD34D;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+.song-fb-title {
+  font-family: 'Lora', Georgia, serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.song-fb-note {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #D6D3D1;
+}
+.song-fb-audio-slot { width: 100%; }
+.song-fb-audio-el {
+  width: 100%;
+  height: 36px;
+  border-radius: 10px;
+}
+.song-fb-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.song-fb-link,
+.song-fb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.1);
+  color: #FAF7F2;
+}
+.song-fb-link {
+  background: #0F766E;
+  border-color: #0F766E;
+  color: #FFFFFF;
+}
