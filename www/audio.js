@@ -13,6 +13,7 @@
   var SLOW_RATE = 0.78;
   var NORMAL_RATE = 1.0;
   var CLOUD_TTS_BASE = 'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx';
+  var CLOUD_TTS_ALT_BASE = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob';
   var SILENT_WAV_URI =
     'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 
@@ -196,9 +197,10 @@
     return chunks;
   }
 
-  function buildCloudUrl(chunk, lang) {
+  function buildCloudUrl(chunk, lang, useAlt) {
     var tl = normalizeLang(lang);
-    return CLOUD_TTS_BASE + '&tl=' + encodeURIComponent(tl) + '&q=' + encodeURIComponent(chunk);
+    var base = useAlt ? CLOUD_TTS_ALT_BASE : CLOUD_TTS_BASE;
+    return base + '&tl=' + encodeURIComponent(tl) + '&q=' + encodeURIComponent(chunk);
   }
 
   function decodeHtmlEntities(str) {
@@ -647,8 +649,8 @@
         return;
       }
 
-      // If Cloud TTS already proved necessary this session, or Native is absent, go straight to Cloud
-      if (self.preferCloud || !nativeAvailable) {
+      // On Android WebView, speechSynthesis is often silent/broken; prefer Cloud TTS synchronously inside user gesture
+      if (self.preferCloud || isAndroid() || !nativeAvailable) {
         self._speakCloud(
           text,
           lang,
@@ -657,7 +659,7 @@
           false,
           onDone,
           function () {
-            if (self.preferCloud && nativeAvailable && token === self.playbackToken) {
+            if (nativeAvailable && token === self.playbackToken) {
               self._speakNative(text, lang, slow, token, false, onDone, function () {
                 if (token !== self.playbackToken) return;
                 self._notifyTotalFailure();
@@ -875,7 +877,8 @@
 
         var chunk = chunks[index];
         index += 1;
-        var url = buildCloudUrl(chunk, lang);
+        var triedAlt = false;
+        var url = buildCloudUrl(chunk, lang, false);
         var chunkSettled = false;
         var chunkStarted = false;
 
@@ -906,6 +909,8 @@
           audio.muted = false;
           audio.volume = 1;
           audio.preload = 'auto';
+          try { audio.referrerPolicy = 'no-referrer'; } catch (_) {}
+          try { audio.setAttribute('referrerpolicy', 'no-referrer'); } catch (_) {}
           audio.src = url;
           audio.playbackRate = rate;
         } catch (_) {
@@ -968,6 +973,20 @@
 
         audio.onerror = function () {
           if (token !== self.playbackToken || chunkSettled) return;
+          if (!triedAlt) {
+            triedAlt = true;
+            try {
+              audio.src = buildCloudUrl(chunk, lang, true);
+              audio.playbackRate = rate;
+              var retryP = audio.play();
+              if (retryP && typeof retryP.catch === 'function') {
+                retryP.catch(function () {});
+              }
+              return;
+            } catch (_) {
+              // Fall through to fail
+            }
+          }
           chunkSettled = true;
           clearChunkWatchdog();
           self._stopAudioElement();

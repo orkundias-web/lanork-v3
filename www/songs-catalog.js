@@ -1276,9 +1276,48 @@
     resolveAndCacheTrack: resolveAndCacheTrack
   };
 
+  var LANORK_DISCOVERY_POOL = [
+    { id: 'queen-bohemian-rhapsody', videoId: 'fJ9rUzIMcZQ', title: 'Bohemian Rhapsody', artist: 'Queen', level: 'B1', lrclibQuery: 'Queen Bohemian Rhapsody', durationSec: 355 },
+    { id: 'coldplay-fix-you', videoId: 'k4V3Mo61fJM', title: 'Fix You', artist: 'Coldplay', level: 'A2', lrclibQuery: 'Coldplay Fix You', durationSec: 295 },
+    { id: 'coldplay-the-scientist', videoId: 'RB-RcX5DS5A', title: 'The Scientist', artist: 'Coldplay', level: 'A2', lrclibQuery: 'Coldplay The Scientist', durationSec: 309 },
+    { id: 'coldplay-viva-la-vida', videoId: 'dvgZkm1xWPE', title: 'Viva La Vida', artist: 'Coldplay', level: 'B1', lrclibQuery: 'Coldplay Viva La Vida', durationSec: 242 },
+    { id: 'adele-hello', videoId: 'YQHsXMglC9A', title: 'Hello', artist: 'Adele', level: 'A2', lrclibQuery: 'Adele Hello', durationSec: 295 },
+    { id: 'adele-rolling-in-the-deep', videoId: 'rYEDA3JcQqw', title: 'Rolling in the Deep', artist: 'Adele', level: 'B1', lrclibQuery: 'Adele Rolling in the Deep', durationSec: 228 },
+    { id: 'ed-sheeran-thinking-out-loud', videoId: 'lp-EO5I60KA', title: 'Thinking Out Loud', artist: 'Ed Sheeran', level: 'A2', lrclibQuery: 'Ed Sheeran Thinking Out Loud', durationSec: 281 },
+    { id: 'ed-sheeran-photograph', videoId: 'nSDgHBxUbVQ', title: 'Photograph', artist: 'Ed Sheeran', level: 'A2', lrclibQuery: 'Ed Sheeran Photograph', durationSec: 259 },
+    { id: 'ed-sheeran-shape-of-you', videoId: 'JGwWNGJdvx8', title: 'Shape of You', artist: 'Ed Sheeran', level: 'A2', lrclibQuery: 'Ed Sheeran Shape of You', durationSec: 234 },
+    { id: 'bruno-mars-just-the-way-you-are', videoId: 'LjhCEhWiKXk', title: 'Just the Way You Are', artist: 'Bruno Mars', level: 'A1', lrclibQuery: 'Bruno Mars Just the Way You Are', durationSec: 220 },
+    { id: 'bruno-mars-when-i-was-your-man', videoId: 'ekzHIouo8Q4', title: 'When I Was Your Man', artist: 'Bruno Mars', level: 'A2', lrclibQuery: 'Bruno Mars When I Was Your Man', durationSec: 214 },
+    { id: 'john-legend-all-of-me', videoId: '450p7goxZqg', title: 'All of Me', artist: 'John Legend', level: 'A2', lrclibQuery: 'John Legend All of Me', durationSec: 270 },
+    { id: 'lewis-capaldi-someone-you-loved', videoId: 'zABLecsR5UE', title: 'Someone You Loved', artist: 'Lewis Capaldi', level: 'A2', lrclibQuery: 'Lewis Capaldi Someone You Loved', durationSec: 182 },
+    { id: 'james-arthur-say-you-wont-let-go', videoId: '0yW7w8F2TVA', title: "Say You Won't Let Go", artist: 'James Arthur', level: 'A2', lrclibQuery: "James Arthur Say You Won't Let Go", durationSec: 211 },
+    { id: 'imagine-dragons-believer', videoId: '7wtfhZwyrcc', title: 'Believer', artist: 'Imagine Dragons', level: 'B1', lrclibQuery: 'Imagine Dragons Believer', durationSec: 204 },
+    { id: 'imagine-dragons-demons', videoId: 'mWRsgZuwf_8', title: 'Demons', artist: 'Imagine Dragons', level: 'A2', lrclibQuery: 'Imagine Dragons Demons', durationSec: 177 },
+    { id: 'onerepublic-counting-stars', videoId: 'hT_nvWreIhg', title: 'Counting Stars', artist: 'OneRepublic', level: 'B1', lrclibQuery: 'OneRepublic Counting Stars', durationSec: 257 },
+    { id: 'the-weeknd-blinding-lights', videoId: '4NRXx6U8ABQ', title: 'Blinding Lights', artist: 'The Weeknd', level: 'A2', lrclibQuery: 'The Weeknd Blinding Lights', durationSec: 200 },
+    { id: 'billie-eilish-lovely', videoId: 'V1Pl8CzNzCw', title: 'lovely', artist: 'Billie Eilish & Khalid', level: 'A2', lrclibQuery: 'Billie Eilish lovely', durationSec: 200 },
+    { id: 'sia-chandelier', videoId: '2vjPBrBU-TM', title: 'Chandelier', artist: 'Sia', level: 'B1', lrclibQuery: 'Sia Chandelier', durationSec: 216 },
+    { id: 'rihanna-diamonds', videoId: 'lWA2pjMjpBs', title: 'Diamonds', artist: 'Rihanna', level: 'A2', lrclibQuery: 'Rihanna Diamonds', durationSec: 225 },
+    { id: 'lady-gaga-shallow', videoId: 'bo_efYhYU2A', title: 'Shallow', artist: 'Lady Gaga & Bradley Cooper', level: 'A2', lrclibQuery: 'Lady Gaga Shallow', durationSec: 216 },
+    { id: 'arctic-monkeys-do-i-wanna-know', videoId: 'bpOSxM0rNPM', title: 'Do I Wanna Know?', artist: 'Arctic Monkeys', level: 'B1', lrclibQuery: 'Arctic Monkeys Do I Wanna Know', durationSec: 272 },
+    { id: 'the-neighbourhood-sweater-weather', videoId: 'GCdwKhTtNNw', title: 'Sweater Weather', artist: 'The Neighbourhood', level: 'A2', lrclibQuery: 'The Neighbourhood Sweater Weather', durationSec: 240 },
+    { id: 'hozier-take-me-to-church', videoId: 'PVjiKRfKpPI', title: 'Take Me to Church', artist: 'Hozier', level: 'B1', lrclibQuery: 'Hozier Take Me to Church', durationSec: 242 },
+    { id: 'oasis-wonderwall', videoId: 'bx1Bh8ZvH84', title: 'Wonderwall', artist: 'Oasis', level: 'A2', lrclibQuery: 'Oasis Wonderwall', durationSec: 258 },
+    { id: 'radiohead-creep', videoId: 'XFkzRNyygfk', title: 'Creep', artist: 'Radiohead', level: 'A2', lrclibQuery: 'Radiohead Creep', durationSec: 238 },
+    { id: 'linkin-park-numb', videoId: 'kXYiU_JCYtU', title: 'Numb', artist: 'Linkin Park', level: 'B1', lrclibQuery: 'Linkin Park Numb', durationSec: 187 },
+    { id: 'nirvana-smells-like-teen-spirit', videoId: 'hTWKbfoikeg', title: 'Smells Like Teen Spirit', artist: 'Nirvana', level: 'B1', lrclibQuery: 'Nirvana Smells Like Teen Spirit', durationSec: 301 },
+    { id: 'eagles-hotel-california', videoId: 'BciS5krYL80', title: 'Hotel California', artist: 'Eagles', level: 'B1', lrclibQuery: 'Eagles Hotel California', durationSec: 391 },
+    { id: 'nena-99-luftballons', videoId: 'Fpu5a0Bl8eY', title: '99 Luftballons', artist: 'Nena', level: 'A2', lrclibQuery: 'Nena 99 Luftballons', durationSec: 233 },
+    { id: 'rammstein-du-hast', videoId: 'W3q8Od5qJio', title: 'Du Hast', artist: 'Rammstein', level: 'A2', lrclibQuery: 'Rammstein Du Hast', durationSec: 235 },
+    { id: 'mark-forster-au-revoir', videoId: 'g7v5fM0kC-E', title: 'Au Revoir', artist: 'Mark Forster', level: 'A2', lrclibQuery: 'Mark Forster Au Revoir', durationSec: 202 },
+    { id: 'namika-lieblingsmensch', videoId: '3ryohiCVq3M', title: 'Lieblingsmensch', artist: 'Namika', level: 'A2', lrclibQuery: 'Namika Lieblingsmensch', durationSec: 190 },
+    { id: 'silbermond-symphonie', videoId: 'n3D1P2V1q-Y', title: 'Symphonie', artist: 'Silbermond', level: 'B1', lrclibQuery: 'Silbermond Symphonie', durationSec: 274 }
+  ];
+
   // Expose globally
   if (global) {
     global.LANORK_CURATED_SONGS = LANORK_CURATED_SONGS;
+    global.LANORK_DISCOVERY_POOL = LANORK_DISCOVERY_POOL;
     global.LanorkLyricsPipeline = LanorkLyricsPipeline;
   }
 })(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : this);

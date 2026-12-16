@@ -65,6 +65,13 @@
   var wasPlayingBeforeWord = false;
   var _isHandlingAutoAdvance = false;
 
+  // Sınırsız YouTube Radyo Keşif Durumu
+  var ytAutoDiscover = true;
+  var ephemeralDiscoverySongs = Object.create(null);
+  var discoveryVideoQueue = [];
+  var discoveredSeenIds = Object.create(null);
+  var discoveryBusy = false;
+
   // =========================================================================
   // 2. YARDIMCI FONKSİYONLAR VE HOST KÖPRÜSÜ
   // =========================================================================
@@ -182,11 +189,13 @@
   }
 
   function getCuratedSongs() {
+    var st = getState();
+    var hidden = Array.isArray(st.hiddenCuratedIds) ? st.hiddenCuratedIds : [];
     var list = Array.isArray(global.LANORK_CURATED_SONGS) ? global.LANORK_CURATED_SONGS : [];
     var out = [];
     for (var i = 0; i < list.length; i++) {
       var s = normalizeSongMeta(list[i]);
-      if (s) {
+      if (s && hidden.indexOf(s.id) === -1) {
         s.curated = true;
         out.push(s);
       }
@@ -252,6 +261,7 @@
 
   function findSongById(id) {
     if (!id) return null;
+    if (ephemeralDiscoverySongs[id]) return ephemeralDiscoverySongs[id];
     var all = getAllPlayableSongs();
     for (var i = 0; i < all.length; i++) {
       if (all[i].id === id) return all[i];
@@ -1564,9 +1574,13 @@
     stopSyncLoop();
     updatePlayButtonUI(false);
 
-    var nextSong = getNextSongInQueue(activeSongId);
     setTimeout(function () {
       _isHandlingAutoAdvance = false;
+      if (ytAutoDiscover) {
+        discoverAndPlayRandomSong();
+        return;
+      }
+      var nextSong = getNextSongInQueue(activeSongId);
       if (nextSong && nextSong.id !== activeSongId) {
         selectAndLoadSong(nextSong.id, true);
       }
@@ -2033,7 +2047,9 @@
     revealedTrLines = {};
     lastLineIdx = -1;
     lastWordIdx = -1;
+    ytSeekPending = null;
     userScrollPauseUntil = 0;
+    try { getSyncClock().reset(0); } catch (_) {}
 
     if (sameSourceYt && rootContainer && rootContainer.querySelector('#' + ytHostElId)) {
       // YouTube oynatıcıyı bozmadan başlık, sözler ve kuyruğu güncelle
@@ -2045,23 +2061,170 @@
       loadSongMedia(song, autoPlay);
     }
 
-    ensureLyricsForSong(song, { silent: false });
+    ensureLyricsForSong(song, { silent: false }).then(function () {
+      if (activeSongId === song.id) {
+        lastLineIdx = -1;
+        lastWordIdx = -1;
+        updateSyncFrame(getRawCurrentTimeSec() * 1000, true);
+      }
+    }).catch(function () {});
     prefetchNext(song.id);
   }
 
-  function playRandomSong() {
+  function isSongSavedInPlaylist(song) {
+    if (!song) return false;
     var list = getVerifiedPlaylist();
-    if (!list.length) {
-      list = getOfflineDemoSongs();
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === song.id || (song.videoId && list[i].videoId === song.videoId)) {
+        return true;
+      }
     }
-    if (!list.length) return;
-    if (list.length === 1) {
-      selectAndLoadSong(list[0].id, true);
+    return false;
+  }
+
+  function saveActiveDiscoverySong() {
+    var song = findSongById(activeSongId);
+    if (!song) return;
+    if (isSongSavedInPlaylist(song)) {
+      toast('Bu şarkı zaten listende kayıtlı.');
       return;
     }
-    var candidates = list.filter(function (s) { return s.id !== activeSongId; });
-    var pick = candidates[Math.floor(Math.random() * candidates.length)] || list[0];
-    selectAndLoadSong(pick.id, true);
+    var lines = getCachedLinesForSong(song) || [];
+    var toSave = Object.assign({}, song, { curated: false, isDiscovery: false });
+    persistVerifiedCustomTrack(toSave, lines);
+    delete ephemeralDiscoverySongs[song.id];
+    toast('♥ "' + song.title + '" listene kaydedildi!');
+    renderHeaderAndQueueOnly();
+  }
+
+  function getUnseenPoolCandidates() {
+    var pool = Array.isArray(global.LANORK_DISCOVERY_POOL) ? global.LANORK_DISCOVERY_POOL : [];
+    var out = [];
+    for (var i = 0; i < pool.length; i++) {
+      var item = pool[i];
+      if (!item || !item.videoId) continue;
+      if (discoveredSeenIds[item.videoId]) continue;
+      if (activeSongId && item.id === activeSongId) continue;
+      out.push(item);
+    }
+    return out;
+  }
+
+  function refillYouTubeRadioQueue(seedVideoId) {
+    if (!seedVideoId) return Promise.resolve();
+    return fetchPlaylistVideoIds('RD' + seedVideoId)
+      .then(function (ids) {
+        if (!Array.isArray(ids)) return;
+        for (var i = 0; i < ids.length; i++) {
+          var vid = ids[i];
+          if (vid && vid !== seedVideoId && !discoveredSeenIds[vid] && discoveryVideoQueue.indexOf(vid) === -1) {
+            discoveryVideoQueue.push(vid);
+          }
+        }
+      })
+      .catch(function () {});
+  }
+
+  async function discoverAndPlayRandomSong() {
+    if (discoveryBusy) {
+      toast('Yeni şarkı aranıyor, lütfen bekle...');
+      return;
+    }
+    discoveryBusy = true;
+    var randBtn = rootContainer ? rootContainer.querySelector('#song-btn-random') : null;
+    if (randBtn) randBtn.textContent = '⏳ Aranıyor...';
+
+    try {
+      var current = findSongById(activeSongId);
+      if (current && current.videoId) {
+        discoveredSeenIds[current.videoId] = true;
+      }
+
+      // 1) Eğer YouTube Radyo kuyruğu boşsa mevcut şarkıdan RD mix çek (YouTube mantığı)
+      if (discoveryVideoQueue.length < 3 && current && current.videoId && navigator.onLine !== false) {
+        refillYouTubeRadioQueue(current.videoId);
+      }
+
+      // 2) Önce YouTube Radyo kuyruğundan sözü senkronlu canlı şarkı dene (en fazla 3 aday)
+      var pipeline = global.LanorkLyricsPipeline;
+      if (discoveryVideoQueue.length > 0 && pipeline && typeof pipeline.resolveAndCacheTrack === 'function' && navigator.onLine !== false) {
+        var attempts = Math.min(3, discoveryVideoQueue.length);
+        for (var a = 0; a < attempts; a++) {
+          var candVid = discoveryVideoQueue.shift();
+          if (!candVid || discoveredSeenIds[candVid]) continue;
+          discoveredSeenIds[candVid] = true;
+          try {
+            var res = await pipeline.resolveAndCacheTrack(candVid, { skipTranslate: false });
+            if (res && res.ok && res.track) {
+              var trk = normalizeSongMeta({
+                id: 'yt-' + candVid,
+                source: 'youtube',
+                videoId: candVid,
+                title: res.track.title || 'YouTube Şarkısı',
+                artist: res.track.artist || 'YouTube',
+                level: res.track.level || 'A2',
+                durationSec: res.track.durationSec || 210,
+                lrclibQuery: (res.track.artist ? res.track.artist + ' ' : '') + (res.track.title || ''),
+                curated: false
+              });
+              trk.isDiscovery = !isSongSavedInPlaylist(trk);
+              if (res.track.lines && res.track.lines.length) {
+                lyricsCache[trk.id] = {
+                  lines: ensureLinesWithWords(res.track.lines),
+                  source: res.track.source || 'lrclib',
+                  fetchedAt: Date.now()
+                };
+              }
+              ephemeralDiscoverySongs[trk.id] = trk;
+              selectAndLoadSong(trk.id, true);
+              toast('🎲 Keşif: ' + trk.title + ' — ' + trk.artist);
+              // Arka planda bir sonraki radyo dalgasını hazırla
+              if (discoveryVideoQueue.length < 4) refillYouTubeRadioQueue(candVid);
+              return;
+            }
+          } catch (_) {
+            // Sonraki adaya geç
+          }
+        }
+      }
+
+      // 3) Geniş Keşif Havuzundan (LANORK_DISCOVERY_POOL) anında rastgele şarkı seç + RD mix besle
+      var poolCandidates = getUnseenPoolCandidates();
+      if (!poolCandidates.length && Array.isArray(global.LANORK_DISCOVERY_POOL) && global.LANORK_DISCOVERY_POOL.length) {
+        // Tüm havuz gezildiyse sıfırla ve sınırsız devam et
+        discoveredSeenIds = Object.create(null);
+        poolCandidates = getUnseenPoolCandidates();
+      }
+      if (poolCandidates.length) {
+        var pickRaw = poolCandidates[Math.floor(Math.random() * poolCandidates.length)];
+        discoveredSeenIds[pickRaw.videoId] = true;
+        var discSong = normalizeSongMeta(Object.assign({ source: 'youtube', curated: false }, pickRaw));
+        discSong.isDiscovery = !isSongSavedInPlaylist(discSong);
+        ephemeralDiscoverySongs[discSong.id] = discSong;
+        selectAndLoadSong(discSong.id, true);
+        toast('🎲 Keşif: ' + discSong.title + ' — ' + discSong.artist);
+        // Arka planda bu şarkının YouTube Radyo (RD) önerilerini kuyruğa al
+        if (navigator.onLine !== false) refillYouTubeRadioQueue(discSong.videoId);
+        return;
+      }
+
+      // 4) Son çare: mevcut listeden rastgele seç
+      var list = getVerifiedPlaylist();
+      if (!list.length) list = getOfflineDemoSongs();
+      if (list.length) {
+        var cands = list.filter(function (s) { return s.id !== activeSongId; });
+        var fallbackPick = cands[Math.floor(Math.random() * cands.length)] || list[0];
+        selectAndLoadSong(fallbackPick.id, true);
+      }
+    } finally {
+      discoveryBusy = false;
+      var btn = rootContainer ? rootContainer.querySelector('#song-btn-random') : null;
+      if (btn) btn.textContent = '🔀 Rastgele';
+    }
+  }
+
+  function playRandomSong() {
+    discoverAndPlayRandomSong();
   }
 
   function deleteCustomSong(songId) {
@@ -2073,9 +2236,15 @@
         break;
       }
     }
-    if (idx < 0) return;
-
-    var removed = st.customSongs.splice(idx, 1)[0];
+    var removed = null;
+    if (idx >= 0) {
+      removed = st.customSongs.splice(idx, 1)[0];
+    } else {
+      if (!Array.isArray(st.hiddenCuratedIds)) st.hiddenCuratedIds = [];
+      if (st.hiddenCuratedIds.indexOf(songId) === -1) {
+        st.hiddenCuratedIds.push(songId);
+      }
+    }
     delete lyricsCache[songId];
     delete lyricsLoadError[songId];
     saveState();
@@ -2365,7 +2534,7 @@
       var s = filtered[i];
       var isAct = s.id === activeSongId;
       var srs = getSrsBadgeInfo(s.id);
-      var canDel = isCustomUserSong(s);
+      var canDel = true;
 
       rowsHtml.push(
         '<div class="queue-row' + (isAct ? ' is-active' : '') + '" data-song-id="' + escapeHTML(s.id) + '">' +
@@ -2450,6 +2619,12 @@
       }
       if (nudgeValEl) {
         nudgeValEl.textContent = formatOffset(getSongOffsetMs(song.id));
+      }
+      var saveBtnEl = rootContainer.querySelector('#song-btn-save-discovery');
+      if (saveBtnEl) {
+        var saved = isSongSavedInPlaylist(song);
+        saveBtnEl.hidden = saved;
+        saveBtnEl.textContent = saved ? '♥ Kaydedildi' : '♡ Listeye Kaydet';
       }
     }
     renderQueueSection();
@@ -2557,7 +2732,11 @@
               '<span id="song-nudge-val">' + offsetStr + '</span>' +
               '<button id="song-nudge-plus" class="song-fine-btn" type="button" title="Sözü 0.5sn ileri al">+0.5s</button>' +
             '</div>' +
-            '<button id="song-btn-complete" class="song-fine-btn" type="button">✓ Çalıştım</button>' +
+            '<div class="song-fine-group">' +
+              '<button id="song-btn-save-discovery" class="song-fine-btn" type="button"' + (!song || isSongSavedInPlaylist(song) ? ' hidden' : '') + ' style="color:#be123c;border-color:#fda4af;background:#fff1f2;">♡ Listeye Kaydet</button>' +
+              '<button id="song-btn-radio" class="song-fine-btn' + (ytAutoDiscover ? ' is-active' : '') + '" type="button" title="Şarkı bitince YouTube mantığıyla bambaşka şarkıya otomatik geç">' + (ytAutoDiscover ? '∞ Oto Keşif: Açık' : '∞ Oto Keşif: Kapalı') + '</button>' +
+              '<button id="song-btn-complete" class="song-fine-btn" type="button">✓ Çalıştım</button>' +
+            '</div>' +
           '</div>' +
         '</div>' +
 
@@ -2691,6 +2870,19 @@
     if (completeBtn) {
       completeBtn.addEventListener('click', function () {
         if (activeSongId) markSongCompleted(activeSongId);
+      });
+    }
+    var saveDiscoveryBtn = rootContainer.querySelector('#song-btn-save-discovery');
+    if (saveDiscoveryBtn) {
+      saveDiscoveryBtn.addEventListener('click', saveActiveDiscoverySong);
+    }
+    var radioBtn = rootContainer.querySelector('#song-btn-radio');
+    if (radioBtn) {
+      radioBtn.addEventListener('click', function () {
+        ytAutoDiscover = !ytAutoDiscover;
+        radioBtn.textContent = ytAutoDiscover ? '∞ Oto Keşif: Açık' : '∞ Oto Keşif: Kapalı';
+        radioBtn.classList.toggle('is-active', ytAutoDiscover);
+        toast(ytAutoDiscover ? '∞ YouTube Oto Keşif açıldı — şarkı bitince yeni şarkıya geçilecek.' : 'Oto Keşif kapatıldı — listeden sırayla çalacak.');
       });
     }
 
