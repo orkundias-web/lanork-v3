@@ -2768,6 +2768,8 @@
               '<button id="song-nudge-minus" class="song-fine-btn" type="button" title="Sözü 0.5sn geri al">-0.5s</button>' +
               '<span id="song-nudge-val">' + offsetStr + '</span>' +
               '<button id="song-nudge-plus" class="song-fine-btn" type="button" title="Sözü 0.5sn ileri al">+0.5s</button>' +
+              '<button id="song-btn-line-up" class="song-fine-btn" type="button" title="Aktif sözü bir üst satıra al">▲ Üst Satır</button>' +
+              '<button id="song-btn-line-down" class="song-fine-btn" type="button" title="Aktif sözü bir alt satıra al">▼ Alt Satır</button>' +
               '<button id="song-btn-sync-now" class="song-fine-btn" type="button" title="Şarkıcı ilk satırı okumaya başladığında tek tıkla tüm şarkıyı hizala">🎯 1. Satıra Hizala</button>' +
             '</div>' +
             '<div class="song-fine-group">' +
@@ -2906,6 +2908,32 @@
         updateSyncFrame(getRawCurrentTimeSec() * 1000, false);
       });
     }
+    function shiftActiveLineBy(delta) {
+      if (!activeSongId) return;
+      var song = findSongById(activeSongId);
+      var lines = getCachedLinesForSong(song);
+      if (!lines || !lines.length) return;
+      var currentMs = Math.round(getRawCurrentTimeSec() * 1000);
+      var curIdx = lastLineIdx >= 0 ? lastLineIdx : 0;
+      var targetIdx = Math.max(0, Math.min(lines.length - 1, curIdx + delta));
+      var targetStartMs = Number(lines[targetIdx].startMs) || 0;
+      var newOffsetMs = targetStartMs - currentMs + 50;
+      setSongOffsetMs(activeSongId, newOffsetMs);
+      if (nudgeVal) nudgeVal.textContent = formatOffset(newOffsetMs);
+      lastLineIdx = -1;
+      lastWordIdx = -1;
+      updateSyncFrame(currentMs, true);
+    }
+
+    var lineUpBtn = rootContainer.querySelector('#song-btn-line-up');
+    if (lineUpBtn) {
+      lineUpBtn.addEventListener('click', function () { shiftActiveLineBy(-1); });
+    }
+    var lineDownBtn = rootContainer.querySelector('#song-btn-line-down');
+    if (lineDownBtn) {
+      lineDownBtn.addEventListener('click', function () { shiftActiveLineBy(1); });
+    }
+
     var syncNowBtn = rootContainer.querySelector('#song-btn-sync-now');
     if (syncNowBtn) {
       syncNowBtn.addEventListener('click', function () {
