@@ -2211,10 +2211,10 @@
         await refillYouTubeRadioQueue(current.videoId);
       }
 
-      // 2) Önce YouTube Radyo kuyruğundan sözü senkronlu canlı şarkı dene (en fazla 3 aday)
+      // 2) Önce YouTube Radyo kuyruğundan sözü senkronlu canlı şarkı dene (en fazla 12 aday)
       var pipeline = global.LanorkLyricsPipeline;
       if (discoveryVideoQueue.length > 0 && pipeline && typeof pipeline.resolveAndCacheTrack === 'function' && navigator.onLine !== false) {
-        var attempts = Math.min(3, discoveryVideoQueue.length);
+        var attempts = Math.min(12, discoveryVideoQueue.length);
         for (var a = 0; a < attempts; a++) {
           var candVid = discoveryVideoQueue.shift();
           if (!candVid || discoveredSeenIds[candVid]) continue;
