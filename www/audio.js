@@ -46,6 +46,19 @@
     }
   }
 
+  function hasAndroidTTS() {
+    try {
+      return (
+        typeof global !== 'undefined' &&
+        global.AndroidTTS != null &&
+        typeof global.AndroidTTS.speak === 'function' &&
+        (typeof global.AndroidTTS.isAvailable !== 'function' || global.AndroidTTS.isAvailable())
+      );
+    } catch (_) {
+      return false;
+    }
+  }
+
   function hasNativeSpeech() {
     try {
       return (
@@ -580,11 +593,67 @@
       }
     },
 
+    _stopAndroidTTS: function () {
+      this._androidTTSCallbacks = null;
+      try {
+        if (typeof global !== 'undefined' && global.AndroidTTS && typeof global.AndroidTTS.stop === 'function') {
+          global.AndroidTTS.stop();
+        }
+      } catch (_) {}
+    },
+
+    _onAndroidTTSDone: function (uttId) {
+      var cb = this._androidTTSCallbacks;
+      if (!cb || cb.uttId !== uttId || cb.token !== this.playbackToken) return;
+      this._androidTTSCallbacks = null;
+      this._clearTimers();
+      if (typeof cb.onDone === 'function') cb.onDone();
+    },
+
+    _onAndroidTTSError: function (uttId) {
+      var cb = this._androidTTSCallbacks;
+      if (!cb || cb.uttId !== uttId || cb.token !== this.playbackToken) return;
+      this._androidTTSCallbacks = null;
+      this._clearTimers();
+      if (typeof cb.onFail === 'function') cb.onFail();
+    },
+
+    _speakAndroidNative: function (text, lang, slow, token, onDone, onFail) {
+      var self = this;
+      var uttId = 'lanork_' + token + '_' + Date.now();
+      var rate = slow ? SLOW_RATE : NORMAL_RATE;
+      self._androidTTSCallbacks = {
+        uttId: uttId,
+        token: token,
+        onDone: onDone,
+        onFail: onFail
+      };
+      var ok = false;
+      try {
+        ok = Boolean(global.AndroidTTS.speak(text, normalizeLang(lang), rate, uttId));
+      } catch (_) {
+        ok = false;
+      }
+      if (!ok) {
+        self._androidTTSCallbacks = null;
+        if (typeof onFail === 'function') onFail();
+        return;
+      }
+      self._endWatchdogTimer = setTimeout(function () {
+        if (token !== self.playbackToken) return;
+        if (self._androidTTSCallbacks && self._androidTTSCallbacks.uttId === uttId) {
+          self._androidTTSCallbacks = null;
+          if (typeof onDone === 'function') onDone();
+        }
+      }, computeEndWatchdogMs(text, slow));
+    },
+
     _stopEnginesOnly: function () {
       this.playbackToken += 1;
       this._clearTimers();
       this._stopAudioElement();
       this._stopNativeSpeech();
+      this._stopAndroidTTS();
       this.isPlaying = false;
     },
 
@@ -633,6 +702,24 @@
 
       var nativeAvailable = hasNativeSpeech();
       var offline = isOffline();
+
+      // Engine 0 (APK Native): Android TextToSpeech bridge (works 100% offline & online in APK)
+      if (hasAndroidTTS()) {
+        self._speakAndroidNative(text, lang, slow, token, onDone, function () {
+          if (token !== self.playbackToken) return;
+          if (!offline) {
+            self._speakCloud(text, lang, slow, token, false, onDone, function () {
+              if (token !== self.playbackToken) return;
+              self._notifyTotalFailure();
+              if (typeof onFail === 'function') onFail();
+            });
+          } else {
+            self._notifyTotalFailure();
+            if (typeof onFail === 'function') onFail();
+          }
+        });
+        return;
+      }
 
       // Offline: never attempt Cloud TTS, go straight to native voice
       if (offline) {
@@ -1101,6 +1188,11 @@
         if (token !== self.playbackToken) return;
         self.isPlaying = false;
         self._notifyTotalFailure();
+      }
+
+      if (hasAndroidTTS()) {
+        self._speakSingle(plain, lang, isSlow, token, done, failTotal);
+        return;
       }
 
       if (plain.length <= SHORT_WORD_MAX_LEN) {

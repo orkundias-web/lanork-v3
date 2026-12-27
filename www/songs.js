@@ -1506,9 +1506,11 @@
               if (ev.data === YTState.PLAYING) {
                 ytErrorRetryMap[song.id] = 0;
                 stopMainAudio();
+                try { getSyncClock().reset(getRawCurrentTimeSec()); } catch (_) {}
                 startSyncLoop();
                 updatePlayButtonUI(true);
-              } else if (ev.data === YTState.PAUSED) {
+              } else if (ev.data === YTState.PAUSED || ev.data === YTState.BUFFERING || ev.data === YTState.CUED || ev.data === YTState.UNSTARTED) {
+                stopSyncLoop();
                 updatePlayButtonUI(false);
               } else if (ev.data === YTState.ENDED) {
                 handleTrackEnded();
@@ -1565,6 +1567,7 @@
       destroyYouTubePlayer();
       cleanupHtmlAudio();
     }
+    stopSyncLoop();
     updatePlayButtonUI(false);
   }
 
@@ -1783,8 +1786,6 @@
         try {
           ytPlayer.setPlaybackRate(playbackRate);
           ytPlayer.playVideo();
-          startSyncLoop();
-          updatePlayButtonUI(true);
         } catch (_) {}
       } else {
         ytPlayPending = true;
@@ -1807,6 +1808,7 @@
         try { ytPlayer.pauseVideo(); } catch (_) {}
       }
     }
+    stopSyncLoop();
     updatePlayButtonUI(false);
   }
 
@@ -1865,8 +1867,9 @@
       rafId = requestAnimationFrame(tick);
       var song = findSongById(activeSongId);
       if (!song) return;
+      if (!isMediaPlaying()) return;
       var rawSec = getRawCurrentTimeSec();
-      var smoothSec = isMediaPlaying() ? getSyncClock().sync(rawSec) : rawSec;
+      var smoothSec = getSyncClock().sync(rawSec);
       updateSyncFrame(smoothSec * 1000, false);
       if (!isSeeking) {
         updateTimeDisplay(smoothSec);

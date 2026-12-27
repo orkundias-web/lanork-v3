@@ -201,7 +201,7 @@
   var LRCLIB_SEARCH_BASE = 'https://lrclib.net/api/search';
   var ITUNES_SEARCH_BASE = 'https://itunes.apple.com/search';
   var NOEMBED_BASE = 'https://noembed.com/embed?url=';
-  var TRANSLATE_BASE = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&q=';
+  var TRANSLATE_BASE = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=tr&dt=t&q=';
 
   var MIN_SYNCED_LINES = 4;
   var MIN_MATCH_SCORE = 0.35;
