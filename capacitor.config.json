@@ -3,6 +3,7 @@
   "appName": "Lanork",
   "webDir": "www",
   "server": {
+    "url": "https://lanork.proje1.workers.dev",
     "androidScheme": "https"
   }
 }

@@ -2330,6 +2330,14 @@
               <button type="button" class="switch-btn ${state.autoPlay ? 'is-on' : ''}" data-action="toggle-autoplay" aria-pressed="${state.autoPlay}">${state.autoPlay ? 'Açık' : 'Kapalı'}</button>
             </div>
 
+            <div class="setting-row">
+              <div>
+                <div class="setting-title">Uygulamayı Güncelle</div>
+                <div class="setting-desc">En son sürümü sunucudan anında yükler</div>
+              </div>
+              <button type="button" class="btn-secondary" data-action="app-update">🔄 Güncelle</button>
+            </div>
+
             <div class="setting-row setting-danger">
               <div>
                 <div class="setting-title">İlerlemeyi Sıfırla (${state.lang.toUpperCase()})</div>
@@ -2574,6 +2582,20 @@
             false
           );
           break;
+
+        case 'app-update': {
+          showToast('Güncelleniyor...');
+          const clearCaches = ('caches' in window)
+            ? caches.keys().then((ks) => Promise.all(ks.map((k) => caches.delete(k)))).catch(() => {})
+            : Promise.resolve();
+          const clearSw = ('serviceWorker' in navigator)
+            ? navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.unregister()))).catch(() => {})
+            : Promise.resolve();
+          Promise.all([clearCaches, clearSw]).finally(() => {
+            window.location.reload();
+          });
+          break;
+        }
 
         case 'wp-save': {
           const savedNow = toggleSaveWord({
