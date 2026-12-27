@@ -2211,45 +2211,51 @@
         await refillYouTubeRadioQueue(current.videoId);
       }
 
-      // 2) Önce YouTube Radyo kuyruğundan sözü senkronlu canlı şarkı dene (en fazla 12 aday)
+      // 2) Önce YouTube Radyo kuyruğundan sözü senkronlu canlı şarkı dene (4'lü paralel hızlı arama)
       var pipeline = global.LanorkLyricsPipeline;
       if (discoveryVideoQueue.length > 0 && pipeline && typeof pipeline.resolveAndCacheTrack === 'function' && navigator.onLine !== false) {
-        var attempts = Math.min(12, discoveryVideoQueue.length);
-        for (var a = 0; a < attempts; a++) {
-          var candVid = discoveryVideoQueue.shift();
-          if (!candVid || discoveredSeenIds[candVid]) continue;
-          discoveredSeenIds[candVid] = true;
-          try {
-            var res = await pipeline.resolveAndCacheTrack({ videoId: candVid }, { skipTranslate: false });
-            if (res && res.ok && res.track) {
-              var trk = normalizeSongMeta({
-                id: 'yt-' + candVid,
-                source: 'youtube',
-                videoId: candVid,
-                title: res.track.title || 'YouTube Şarkısı',
-                artist: res.track.artist || 'YouTube',
-                level: res.track.level || 'A2',
-                durationSec: res.track.durationSec || 210,
-                lrclibQuery: (res.track.artist ? res.track.artist + ' ' : '') + (res.track.title || ''),
-                curated: false
-              });
-              trk.isDiscovery = !isSongSavedInPlaylist(trk);
-              if (res.track.lines && res.track.lines.length) {
-                lyricsCache[trk.id] = {
-                  lines: ensureLinesWithWords(res.track.lines),
-                  source: res.track.source || 'lrclib',
-                  fetchedAt: Date.now()
-                };
-              }
-              ephemeralDiscoverySongs[trk.id] = trk;
-              selectAndLoadSong(trk.id, true);
-              toast('🎲 Keşif: ' + trk.title + ' — ' + trk.artist);
-              // Arka planda bir sonraki radyo dalgasını hazırla
-              if (discoveryVideoQueue.length < 4) refillYouTubeRadioQueue(candVid);
-              return;
+        var batch = [];
+        while (batch.length < 4 && discoveryVideoQueue.length > 0) {
+          var v = discoveryVideoQueue.shift();
+          if (v && !discoveredSeenIds[v]) {
+            discoveredSeenIds[v] = true;
+            batch.push(v);
+          }
+        }
+        if (batch.length > 0) {
+          var results = await Promise.all(batch.map(function (candVid) {
+            return pipeline.resolveAndCacheTrack({ videoId: candVid }, { skipTranslate: false })
+              .then(function (res) { return res && res.ok && res.track ? { candVid: candVid, res: res } : null; })
+              .catch(function () { return null; });
+          }));
+          var winner = results.find(Boolean) || null;
+          if (winner) {
+            var candVid = winner.candVid;
+            var res = winner.res;
+            var trk = normalizeSongMeta({
+              id: 'yt-' + candVid,
+              source: 'youtube',
+              videoId: candVid,
+              title: res.track.title || 'YouTube Şarkısı',
+              artist: res.track.artist || 'YouTube',
+              level: res.track.level || 'A2',
+              durationSec: res.track.durationSec || 210,
+              lrclibQuery: (res.track.artist ? res.track.artist + ' ' : '') + (res.track.title || ''),
+              curated: false
+            });
+            trk.isDiscovery = !isSongSavedInPlaylist(trk);
+            if (res.track.lines && res.track.lines.length) {
+              lyricsCache[trk.id] = {
+                lines: ensureLinesWithWords(res.track.lines),
+                source: res.track.source || 'lrclib',
+                fetchedAt: Date.now()
+              };
             }
-          } catch (_) {
-            // Sonraki adaya geç
+            ephemeralDiscoverySongs[trk.id] = trk;
+            selectAndLoadSong(trk.id, true);
+            toast('🎲 Keşif: ' + trk.title + ' — ' + trk.artist);
+            if (discoveryVideoQueue.length < 6) refillYouTubeRadioQueue(candVid);
+            return;
           }
         }
       }

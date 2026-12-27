@@ -7,29 +7,57 @@ function parseLengthSec(str) {
   return 0;
 }
 
-const BAD_TITLE_RE = /(#shorts|\bshorts\b|\bmr\.?\s*bean\b|\bcartoon\b|\btrailer\b|\breaction\b|\bfull album\b|\b1 hour\b|\bplaylist\b|\bcompilation\b|\bkinderlieder\b)/i;
+const BAD_TITLE_RE = /(#shorts|\bshorts\b|\bmr\.?\s*bean\b|\bcartoon\b|\btrailer\b|\breaction\b|\bfull album\b|\b1 hour\b|\bplaylist\b|\bcompilation\b|\bkinderlieder\b|\bfull movie\b|\bepisode\b)/i;
+
+function findFirstDurationInObj(obj, depth) {
+  if (!obj || typeof obj !== 'object' || depth > 8) return 0;
+  if (typeof obj.text === 'string' && /^\d{1,2}:\d{2}(:\d{2})?$/.test(obj.text.trim())) {
+    return parseLengthSec(obj.text);
+  }
+  if (typeof obj.simpleText === 'string' && /^\d{1,2}:\d{2}(:\d{2})?$/.test(obj.simpleText.trim())) {
+    return parseLengthSec(obj.simpleText);
+  }
+  if (Array.isArray(obj)) {
+    for (let i = 0; i < obj.length; i++) {
+      const d = findFirstDurationInObj(obj[i], depth + 1);
+      if (d > 0) return d;
+    }
+  } else {
+    for (const k of Object.keys(obj)) {
+      const d = findFirstDurationInObj(obj[k], depth + 1);
+      if (d > 0) return d;
+    }
+  }
+  return 0;
+}
 
 function collectMusicVideoIds(node, seen, out) {
   if (!node || typeof node !== 'object' || out.length >= 25) return;
+
   if (node.compactVideoRenderer && typeof node.compactVideoRenderer === 'object') {
     const cvr = node.compactVideoRenderer;
     const vid = cvr.videoId;
     const title = (cvr.title && (cvr.title.simpleText || (cvr.title.runs && cvr.title.runs[0] && cvr.title.runs[0].text))) || '';
-    const lenText = (cvr.lengthText && cvr.lengthText.simpleText) || '';
-    const durSec = parseLengthSec(lenText);
-    if (
-      vid &&
-      /^[a-zA-Z0-9_-]{11}$/.test(vid) &&
-      !seen.has(vid) &&
-      durSec >= 90 &&
-      durSec <= 450 &&
-      !BAD_TITLE_RE.test(title)
-    ) {
+    const durSec = parseLengthSec((cvr.lengthText && cvr.lengthText.simpleText) || '');
+    if (vid && /^[a-zA-Z0-9_-]{11}$/.test(vid) && !seen.has(vid) && durSec >= 120 && durSec <= 450 && !BAD_TITLE_RE.test(title)) {
       seen.add(vid);
       out.push(vid);
     }
     return;
   }
+
+  if (node.lockupViewModel && typeof node.lockupViewModel === 'object') {
+    const lvm = node.lockupViewModel;
+    const vid = lvm.contentId;
+    const title = (lvm.metadata && lvm.metadata.lockupMetadataViewModel && lvm.metadata.lockupMetadataViewModel.title && lvm.metadata.lockupMetadataViewModel.title.content) || '';
+    const durSec = findFirstDurationInObj(lvm.contentImage, 0);
+    if (vid && /^[a-zA-Z0-9_-]{11}$/.test(vid) && !seen.has(vid) && durSec >= 120 && durSec <= 450 && !BAD_TITLE_RE.test(title)) {
+      seen.add(vid);
+      out.push(vid);
+    }
+    return;
+  }
+
   if (Array.isArray(node)) {
     for (let i = 0; i < node.length && out.length < 25; i++) {
       collectMusicVideoIds(node[i], seen, out);
