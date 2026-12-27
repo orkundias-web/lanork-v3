@@ -1869,7 +1869,7 @@
       if (!song) return;
       if (!isMediaPlaying()) return;
       var rawSec = getRawCurrentTimeSec();
-      var smoothSec = getSyncClock().sync(rawSec);
+      var smoothSec = getSyncClock().sync(rawSec, true, playbackRate);
       updateSyncFrame(smoothSec * 1000, false);
       if (!isSeeking) {
         updateTimeDisplay(smoothSec);
@@ -2734,6 +2734,7 @@
               '<button id="song-nudge-minus" class="song-fine-btn" type="button" title="Sözü 0.5sn geri al">-0.5s</button>' +
               '<span id="song-nudge-val">' + offsetStr + '</span>' +
               '<button id="song-nudge-plus" class="song-fine-btn" type="button" title="Sözü 0.5sn ileri al">+0.5s</button>' +
+              '<button id="song-btn-sync-now" class="song-fine-btn" type="button" title="Şarkıcı ilk satırı okumaya başladığında tek tıkla tüm şarkıyı hizala">🎯 1. Satıra Hizala</button>' +
             '</div>' +
             '<div class="song-fine-group">' +
               '<button id="song-btn-save-discovery" class="song-fine-btn" type="button"' + (!song || isSongSavedInPlaylist(song) ? ' hidden' : '') + ' style="color:#be123c;border-color:#fda4af;background:#fff1f2;">♡ Listeye Kaydet</button>' +
@@ -2751,6 +2752,7 @@
               '<button type="button" class="song-view-pill' + (viewMode === 'side' ? ' is-active' : '') + '" data-mode="side">Yan Yana</button>' +
               '<button type="button" class="song-view-pill' + (viewMode === 'blur' ? ' is-active' : '') + '" data-mode="blur">TR Bulanık</button>' +
             '</div>' +
+            '<button id="song-btn-retranslate" class="song-fine-btn" type="button" title="Sözleri tekrar Türkçe\'ye çevir">🔄 Yeniden Çevir</button>' +
             '<span class="song-lyrics-hint">Kelimeye dokun → dinle &amp; çevir</span>' +
           '</div>' +
           '<div id="song-lyrics-stage" class="song-lyrics-stage"></div>' +
@@ -2868,6 +2870,66 @@
         setSongOffsetMs(activeSongId, next);
         if (nudgeVal) nudgeVal.textContent = formatOffset(next);
         updateSyncFrame(getRawCurrentTimeSec() * 1000, false);
+      });
+    }
+    var syncNowBtn = rootContainer.querySelector('#song-btn-sync-now');
+    if (syncNowBtn) {
+      syncNowBtn.addEventListener('click', function () {
+        if (!activeSongId) return;
+        var song = findSongById(activeSongId);
+        var lines = getCachedLinesForSong(song);
+        if (!lines || !lines.length) {
+          toast('Önce sözlerin yüklenmesini bekle.');
+          return;
+        }
+        var currentMs = Math.round(getRawCurrentTimeSec() * 1000);
+        var firstStartMs = Number(lines[0].startMs) || 0;
+        var newOffsetMs = firstStartMs - currentMs;
+        setSongOffsetMs(activeSongId, newOffsetMs);
+        if (nudgeVal) nudgeVal.textContent = formatOffset(newOffsetMs);
+        lastLineIdx = -1;
+        lastWordIdx = -1;
+        updateSyncFrame(currentMs, true);
+        toast('🎯 1. satır şu anki saniyeye hizalandı (' + formatOffset(newOffsetMs) + ')!');
+      });
+    }
+    var retranslateBtn = rootContainer.querySelector('#song-btn-retranslate');
+    if (retranslateBtn) {
+      retranslateBtn.addEventListener('click', function () {
+        if (!activeSongId) return;
+        var song = findSongById(activeSongId);
+        var lines = getCachedLinesForSong(song);
+        if (!song || !lines || !lines.length) return;
+        var pipeline = global.LanorkLyricsPipeline;
+        if (!pipeline || typeof pipeline.translateLinesBatch !== 'function') return;
+        retranslateBtn.textContent = '⏳ Çevriliyor...';
+        var plainLines = lines.map(function (l) {
+          return Object.assign({}, l, { tr: '' });
+        });
+        pipeline.translateLinesBatch(plainLines).then(function (translated) {
+          if (Array.isArray(translated) && translated.length) {
+            lyricsCache[song.id] = {
+              lines: ensureLinesWithWords(translated),
+              source: 'retranslated',
+              fetchedAt: Date.now()
+            };
+            if (global.LanorkMediaDB && typeof global.LanorkMediaDB.saveLyrics === 'function') {
+              global.LanorkMediaDB.saveLyrics(song.id, {
+                songId: song.id,
+                title: song.title,
+                artist: song.artist,
+                lines: lyricsCache[song.id].lines,
+                fetchedAt: Date.now()
+              }).catch(function () {});
+            }
+            if (activeSongId === song.id) renderLyricsStage();
+            toast('✓ Sözler Türkçe\'ye yeniden çevrildi!');
+          }
+        }).catch(function () {
+          toast('Çeviri yenilenemedi.');
+        }).finally(function () {
+          retranslateBtn.textContent = '🔄 Yeniden Çevir';
+        });
       });
     }
     if (completeBtn) {

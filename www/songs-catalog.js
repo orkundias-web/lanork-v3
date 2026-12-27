@@ -939,11 +939,21 @@
   //    1500-char Batches + Binary Split for 100% 1-to-1 Alignment
   // -------------------------------------------------------------------------
 
-  function requestGoogleTranslate(text) {
+  function detectLyricsSourceLang(texts) {
+    var sample = Array.isArray(texts) ? texts.join(' ').toLowerCase() : String(texts || '').toLowerCase();
+    if (!sample) return 'auto';
+    if (/[äöüß]/.test(sample)) return 'de';
+    var deHits = sample.match(/\b(ich|nicht|und|der|die|das|ein|eine|du|bist|ist|wir|ihr|sie|für|mit|aber|auch|noch|nur|wenn|wie|was|mich|dich|sich|mein|dein|sein|hast|haben|werde|kann|will|liebe|herz|welt|nacht|zeit|leben)\b/g);
+    if (deHits && deHits.length >= 4) return 'de';
+    return 'auto';
+  }
+
+  function requestGoogleTranslate(text, sourceLang) {
     if (!text || !text.trim()) {
       return Promise.resolve('');
     }
-    var url = TRANSLATE_BASE + encodeURIComponent(text);
+    var sl = sourceLang || 'auto';
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + encodeURIComponent(sl) + '&tl=tr&dt=t&q=' + encodeURIComponent(text);
     return fetchJsonWithTimeout(url, 8000).then(function (data) {
       if (!Array.isArray(data) || !Array.isArray(data[0])) {
         return null;
@@ -959,13 +969,14 @@
     });
   }
 
-  function translateTextArrayAligned(texts) {
+  function translateTextArrayAligned(texts, sourceLang) {
     if (!Array.isArray(texts) || !texts.length) {
       return Promise.resolve([]);
     }
+    var sl = sourceLang || detectLyricsSourceLang(texts);
 
     var joined = texts.join('\n');
-    return requestGoogleTranslate(joined).then(function (translated) {
+    return requestGoogleTranslate(joined, sl).then(function (translated) {
       // Offline or API error -> return empty strings gracefully
       if (translated === null) {
         return texts.map(function () {
@@ -989,8 +1000,8 @@
       var left = texts.slice(0, mid);
       var right = texts.slice(mid);
 
-      return translateTextArrayAligned(left).then(function (leftRes) {
-        return translateTextArrayAligned(right).then(function (rightRes) {
+      return translateTextArrayAligned(left, sl).then(function (leftRes) {
+        return translateTextArrayAligned(right, sl).then(function (rightRes) {
           return leftRes.concat(rightRes);
         });
       });
