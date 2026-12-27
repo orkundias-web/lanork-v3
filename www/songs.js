@@ -315,7 +315,7 @@
     if (!st.songProgress[songId] || typeof st.songProgress[songId] !== 'object') {
       st.songProgress[songId] = { step: 0, nextDue: null, lastStudied: null, reviews: 0, offsetMs: 0 };
     }
-    st.songProgress[songId].offsetMs = Math.max(-10000, Math.min(10000, Math.round(offsetMs)));
+    st.songProgress[songId].offsetMs = Math.max(-180000, Math.min(180000, Math.round(offsetMs)));
     saveState();
   }
 
