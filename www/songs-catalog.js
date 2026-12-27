@@ -1325,9 +1325,31 @@
     { id: 'silbermond-symphonie', videoId: 'n3D1P2V1q-Y', title: 'Symphonie', artist: 'Silbermond', level: 'B1', lrclibQuery: 'Silbermond Symphonie', durationSec: 274 }
   ];
 
+  var LANORK_DE_SONGS = [
+    { id: 'nena-99-luftballons', source: 'youtube', videoId: 'Fpu5a0Bl8eY', title: '99 Luftballons', artist: 'Nena', level: 'A2', lrclibQuery: 'Nena 99 Luftballons', durationSec: 233, lang: 'de', curated: true },
+    { id: 'mark-forster-au-revoir', source: 'youtube', videoId: 'g7v5fM0kC-E', title: 'Au Revoir', artist: 'Mark Forster', level: 'A2', lrclibQuery: 'Mark Forster Au Revoir', durationSec: 202, lang: 'de', curated: true },
+    { id: 'namika-lieblingsmensch', source: 'youtube', videoId: '3ryohiCVq3M', title: 'Lieblingsmensch', artist: 'Namika', level: 'A1', lrclibQuery: 'Namika Lieblingsmensch', durationSec: 190, lang: 'de', curated: true },
+    { id: 'rammstein-du-hast', source: 'youtube', videoId: 'W3q8Od5qJio', title: 'Du Hast', artist: 'Rammstein', level: 'A1', lrclibQuery: 'Rammstein Du Hast', durationSec: 235, lang: 'de', curated: true },
+    { id: 'rammstein-sonne', source: 'youtube', videoId: 'StZcUAPRRac', title: 'Sonne', artist: 'Rammstein', level: 'A2', lrclibQuery: 'Rammstein Sonne', durationSec: 272, lang: 'de', curated: true },
+    { id: 'silbermond-symphonie', source: 'youtube', videoId: 'n3D1P2V1q-Y', title: 'Symphonie', artist: 'Silbermond', level: 'B1', lrclibQuery: 'Silbermond Symphonie', durationSec: 274, lang: 'de', curated: true },
+    { id: 'andreas-bourani-auf-uns', source: 'youtube', videoId: 'k9EYjn5f_nE', title: 'Auf uns', artist: 'Andreas Bourani', level: 'A2', lrclibQuery: 'Andreas Bourani Auf uns', durationSec: 241, lang: 'de', curated: true },
+    { id: 'max-giesinger-80-millionen', source: 'youtube', videoId: '7o3D1v1S8hA', title: '80 Millionen', artist: 'Max Giesinger', level: 'A2', lrclibQuery: 'Max Giesinger 80 Millionen', durationSec: 215, lang: 'de', curated: true },
+    { id: 'mark-forster-choere', source: 'youtube', videoId: '1il3RFk5Okw', title: 'Chöre', artist: 'Mark Forster', level: 'A2', lrclibQuery: 'Mark Forster Chöre', durationSec: 208, lang: 'de', curated: true },
+    { id: 'tim-bendzko-nur-noch-kurz-die-welt-retten', source: 'youtube', videoId: '4BAKb2p450Q', title: 'Nur noch kurz die Welt retten', artist: 'Tim Bendzko', level: 'A2', lrclibQuery: 'Tim Bendzko Nur noch kurz die Welt retten', durationSec: 192, lang: 'de', curated: true },
+    { id: 'revolverheld-ich-lass-fuer-dich-das-licht-an', source: 'youtube', videoId: 'R8p8A7b2S9c', title: 'Ich lass für dich das Licht an', artist: 'Revolverheld', level: 'A2', lrclibQuery: 'Revolverheld Ich lass für dich das Licht an', durationSec: 215, lang: 'de', curated: true },
+    { id: 'die-toten-hosen-tage-wie-diese', source: 'youtube', videoId: 'j09hpp3AxIE', title: 'Tage wie diese', artist: 'Die Toten Hosen', level: 'B1', lrclibQuery: 'Die Toten Hosen Tage wie diese', durationSec: 268, lang: 'de', curated: true },
+    { id: 'cro-easy', source: 'youtube', videoId: '4wOoLLDXbDY', title: 'Easy', artist: 'Cro', level: 'A2', lrclibQuery: 'Cro Easy', durationSec: 173, lang: 'de', curated: true },
+    { id: 'annenmaykantereit-pocahontas', source: 'youtube', videoId: 'Gx1aD6o1k5U', title: 'Pocahontas', artist: 'AnnenMayKantereit', level: 'B1', lrclibQuery: 'AnnenMayKantereit Pocahontas', durationSec: 199, lang: 'de', curated: true },
+    { id: 'apache-207-roller', source: 'youtube', videoId: '4S3C4AC908w', title: 'Roller', artist: 'Apache 207', level: 'B1', lrclibQuery: 'Apache 207 Roller', durationSec: 157, lang: 'de', curated: true },
+    { id: 'lea-leiser', source: 'youtube', videoId: '6Q8v2hF5i5o', title: 'Leiser', artist: 'LEA', level: 'A2', lrclibQuery: 'LEA Leiser', durationSec: 197, lang: 'de', curated: true },
+    { id: 'adel-tawil-lieder', source: 'youtube', videoId: 'Ic5vxw3eijY', title: 'Lieder', artist: 'Adel Tawil', level: 'A2', lrclibQuery: 'Adel Tawil Lieder', durationSec: 227, lang: 'de', curated: true },
+    { id: 'helene-fischer-atemlos-durch-die-nacht', source: 'youtube', videoId: 'haECT-SerHk', title: 'Atemlos durch die Nacht', artist: 'Helene Fischer', level: 'A2', lrclibQuery: 'Helene Fischer Atemlos durch die Nacht', durationSec: 219, lang: 'de', curated: true }
+  ];
+
   // Expose globally
   if (global) {
     global.LANORK_CURATED_SONGS = LANORK_CURATED_SONGS;
+    global.LANORK_DE_SONGS = LANORK_DE_SONGS;
     global.LANORK_DISCOVERY_POOL = LANORK_DISCOVERY_POOL;
     global.LanorkLyricsPipeline = LanorkLyricsPipeline;
   }

@@ -188,10 +188,26 @@
     };
   }
 
+  function getActiveLang() {
+    try {
+      if (host && typeof host.getState === 'function') {
+        var s = host.getState();
+        if (s && s.lang === 'de') return 'de';
+      }
+      if (typeof document !== 'undefined' && document.body && document.body.getAttribute('data-lang') === 'de') {
+        return 'de';
+      }
+    } catch (_) {}
+    return 'en';
+  }
+
   function getCuratedSongs() {
     var st = getState();
     var hidden = Array.isArray(st.hiddenCuratedIds) ? st.hiddenCuratedIds : [];
-    var list = Array.isArray(global.LANORK_CURATED_SONGS) ? global.LANORK_CURATED_SONGS : [];
+    var lang = getActiveLang();
+    var list = lang === 'de' && Array.isArray(global.LANORK_DE_SONGS)
+      ? global.LANORK_DE_SONGS
+      : (Array.isArray(global.LANORK_CURATED_SONGS) ? global.LANORK_CURATED_SONGS : []);
     var out = [];
     for (var i = 0; i < list.length; i++) {
       var s = normalizeSongMeta(list[i]);
@@ -2135,7 +2151,10 @@
   }
 
   function getUnseenPoolCandidates() {
-    var pool = Array.isArray(global.LANORK_DISCOVERY_POOL) ? global.LANORK_DISCOVERY_POOL : [];
+    var lang = getActiveLang();
+    var pool = lang === 'de'
+      ? (Array.isArray(global.LANORK_DE_SONGS) ? global.LANORK_DE_SONGS : [])
+      : (Array.isArray(global.LANORK_DISCOVERY_POOL) ? global.LANORK_DISCOVERY_POOL : []);
     var out = [];
     for (var i = 0; i < pool.length; i++) {
       var item = pool[i];
@@ -3182,6 +3201,20 @@
     },
     onPopoverClosed: function () {
       resumeAfterWordPopover();
+    },
+
+    onLangChanged: function (lang, isSongsTabActive) {
+      discoveryVideoQueue = [];
+      discoveredSeenIds = Object.create(null);
+      ephemeralDiscoverySongs = Object.create(null);
+      var list = getVerifiedPlaylist();
+      var first = list[0] || getOfflineDemoSongs()[0] || null;
+      activeSongId = first ? first.id : null;
+      if (isSongsTabActive && rootContainer && first) {
+        selectAndLoadSong(first.id, true);
+      } else if (rootContainer) {
+        renderWorkspace();
+      }
     }
   };
 

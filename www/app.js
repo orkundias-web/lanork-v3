@@ -2393,6 +2393,9 @@
     buildSessionQueue(0);
     rebuildVocabSession();
     renderAll();
+    if (window.LanorkSongs && typeof window.LanorkSongs.onLangChanged === 'function') {
+      window.LanorkSongs.onLangChanged(lang, ui.tab === 'songs');
+    }
     showToast(lang === 'de' ? 'Almanca (DE) aktif' : 'İngilizce (EN) aktif');
   }
 
