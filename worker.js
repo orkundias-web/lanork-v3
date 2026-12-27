@@ -124,43 +124,28 @@ export default {
       try {
         const found = [];
         const seen = new Set([videoId]);
-        if (lang === 'de') {
-          const q = DE_QUERIES[Math.floor(Math.random() * DE_QUERIES.length)];
-          const sRes = await fetch('https://www.youtube.com/youtubei/v1/search?prettyPrint=false', {
-            method: 'POST',
-            headers: {
-              'content-type': 'application/json',
-              'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-              'origin': 'https://www.youtube.com'
-            },
-            body: JSON.stringify({
-              query: q,
-              context: {
-                client: { clientName: 'WEB', clientVersion: '2.20240501.00.00', hl: 'de', gl: 'DE' }
+        const ytRes = await fetch('https://www.youtube.com/youtubei/v1/next?prettyPrint=false', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+            'origin': 'https://www.youtube.com',
+            'referer': 'https://www.youtube.com/watch?v=' + videoId
+          },
+          body: JSON.stringify({
+            videoId: videoId,
+            context: {
+              client: {
+                clientName: 'WEB',
+                clientVersion: '2.20240501.00.00',
+                hl: lang === 'de' ? 'de' : 'en',
+                gl: lang === 'de' ? 'DE' : 'US'
               }
-            })
-          });
-          const sData = await sRes.json();
-          collectSearchVideoIds(sData, seen, found);
-        } else {
-          const ytRes = await fetch('https://www.youtube.com/youtubei/v1/next?prettyPrint=false', {
-            method: 'POST',
-            headers: {
-              'content-type': 'application/json',
-              'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-              'origin': 'https://www.youtube.com',
-              'referer': 'https://www.youtube.com/watch?v=' + videoId
-            },
-            body: JSON.stringify({
-              videoId: videoId,
-              context: {
-                client: { clientName: 'WEB', clientVersion: '2.20240501.00.00', hl: 'en', gl: 'US' }
-              }
-            })
-          });
-          const data = await ytRes.json();
-          collectMusicVideoIds(data, seen, found);
-        }
+            }
+          })
+        });
+        const data = await ytRes.json();
+        collectMusicVideoIds(data, seen, found);
         return new Response(JSON.stringify({ ok: true, videoIds: found }), { status: 200, headers });
       } catch (err) {
         return new Response(JSON.stringify({ ok: false, videoIds: [] }), { status: 500, headers });
