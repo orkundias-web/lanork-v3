@@ -2220,7 +2220,7 @@
           if (!candVid || discoveredSeenIds[candVid]) continue;
           discoveredSeenIds[candVid] = true;
           try {
-            var res = await pipeline.resolveAndCacheTrack(candVid, { skipTranslate: false });
+            var res = await pipeline.resolveAndCacheTrack({ videoId: candVid }, { skipTranslate: false });
             if (res && res.ok && res.track) {
               var trk = normalizeSongMeta({
                 id: 'yt-' + candVid,
