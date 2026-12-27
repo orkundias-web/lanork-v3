@@ -1574,7 +1574,8 @@
                 return;
               }
               if (code === 100 || code === 101 || code === 150) {
-                toast('Bu video YouTube\'da kullanılamıyor, sonraki şarkıya geçiliyor...');
+                if (song && song.videoId) discoveredSeenIds[song.videoId] = true;
+                toast('Bu video gömme engelli, sonraki şarkıya geçiliyor...');
                 handleTrackEnded();
                 return;
               }

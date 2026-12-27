@@ -1317,10 +1317,7 @@
     { id: 'radiohead-creep', videoId: 'XFkzRNyygfk', title: 'Creep', artist: 'Radiohead', level: 'A2', lrclibQuery: 'Radiohead Creep', durationSec: 238 },
     { id: 'linkin-park-numb', videoId: 'kXYiU_JCYtU', title: 'Numb', artist: 'Linkin Park', level: 'B1', lrclibQuery: 'Linkin Park Numb', durationSec: 187 },
     { id: 'nirvana-smells-like-teen-spirit', videoId: 'hTWKbfoikeg', title: 'Smells Like Teen Spirit', artist: 'Nirvana', level: 'B1', lrclibQuery: 'Nirvana Smells Like Teen Spirit', durationSec: 301 },
-    { id: 'eagles-hotel-california', videoId: 'BciS5krYL80', title: 'Hotel California', artist: 'Eagles', level: 'B1', lrclibQuery: 'Eagles Hotel California', durationSec: 391 },
-    { id: 'nena-99-luftballons', videoId: 'Fpu5a0Bl8eY', title: '99 Luftballons', artist: 'Nena', level: 'A2', lrclibQuery: 'Nena 99 Luftballons', durationSec: 233 },
-    { id: 'rammstein-du-hast', videoId: 'W3q8Od5qJio', title: 'Du Hast', artist: 'Rammstein', level: 'A2', lrclibQuery: 'Rammstein Du Hast', durationSec: 235 },
-    { id: 'namika-lieblingsmensch', videoId: '3ryohiCVq3M', title: 'Lieblingsmensch', artist: 'Namika', level: 'A2', lrclibQuery: 'Namika Lieblingsmensch', durationSec: 190 }
+    { id: 'eagles-hotel-california', videoId: 'BciS5krYL80', title: 'Hotel California', artist: 'Eagles', level: 'B1', lrclibQuery: 'Eagles Hotel California', durationSec: 391 }
   ];
 
   var LANORK_DE_SONGS = [
