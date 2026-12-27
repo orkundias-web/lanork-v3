@@ -2066,9 +2066,10 @@
     }
 
     // (2) Anında telaffuz et
+    var wordLang = getActiveLang();
     if (global.LanorkAudio && typeof global.LanorkAudio.speakWord === 'function') {
       try {
-        global.LanorkAudio.speakWord(rawWord, 'en', false);
+        global.LanorkAudio.speakWord(rawWord, wordLang, false);
       } catch (_) {}
     }
 
@@ -2079,9 +2080,9 @@
       var expectsElFirst = /^\s*(?:function\s*\w*)?\s*\(\s*(?:targetEl|el|anchorEl)\b/.test(fnSrc);
       var opts = { onClose: resumeAfterWordPopover };
       if (expectsElFirst) {
-        host.openWordPopover(wordEl, rawWord, 'en', opts);
+        host.openWordPopover(wordEl, rawWord, wordLang, opts);
       } else {
-        host.openWordPopover(rawWord, wordEl, 'en', opts);
+        host.openWordPopover(rawWord, wordEl, wordLang, opts);
       }
     }
   }

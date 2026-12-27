@@ -59,6 +59,24 @@
     }
   }
 
+  function hasNativeVoiceForLang(lang) {
+    try {
+      if (!hasNativeSpeech()) return false;
+      var voices = global.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return false;
+      var target = normalizeLang(lang);
+      for (var i = 0; i < voices.length; i++) {
+        var vLang = String(voices[i] && voices[i].lang || '').toLowerCase();
+        if (vLang === target || vLang.indexOf(target + '-') === 0 || vLang.indexOf(target + '_') === 0) {
+          return true;
+        }
+      }
+      return false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function hasNativeSpeech() {
     try {
       return (
@@ -736,8 +754,8 @@
         return;
       }
 
-      // On Android WebView, speechSynthesis is often silent/broken; prefer Cloud TTS synchronously inside user gesture
-      if (self.preferCloud || isAndroid() || !nativeAvailable) {
+      // On Android WebView, or when no native voice exists for the requested language (e.g. German on Windows), prefer Cloud TTS
+      if (self.preferCloud || isAndroid() || !nativeAvailable || !hasNativeVoiceForLang(lang)) {
         self._speakCloud(
           text,
           lang,
@@ -1231,7 +1249,7 @@
           return;
         }
 
-        if (nativeAvailable) {
+        if (nativeAvailable && hasNativeVoiceForLang(lang)) {
           self._speakNative(plain, lang, isSlow, token, true, done, failTotal);
           return;
         }
