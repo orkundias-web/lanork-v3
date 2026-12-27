@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lanork-v8';
+const CACHE_NAME = 'lanork-v9';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
