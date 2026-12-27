@@ -70,6 +70,40 @@ function collectMusicVideoIds(node, seen, out) {
   }
 }
 
+const DE_QUERIES = [
+  'Deutschpop offizielles video',
+  'Deutsche Lieder offizielles musikvideo',
+  'Mark Forster Namika LEA offizielles video',
+  'Wincent Weiss Max Giesinger Revolverheld video',
+  'AnnenMayKantereit Cro Clueso offizielles video',
+  'Silbermond Tim Bendzko Adel Tawil video',
+  'Johannes Oerding Sarah Connor Helene Fischer video',
+  'Die Toten Hosen Sportfreunde Stiller Rammstein video'
+];
+
+function collectSearchVideoIds(node, seen, out) {
+  if (!node || typeof node !== 'object' || out.length >= 25) return;
+  if (node.videoRenderer && typeof node.videoRenderer === 'object') {
+    const vr = node.videoRenderer;
+    const vid = vr.videoId;
+    const title = (vr.title && vr.title.runs && vr.title.runs[0] && vr.title.runs[0].text) || '';
+    const durSec = parseLengthSec((vr.lengthText && vr.lengthText.simpleText) || '');
+    if (vid && /^[a-zA-Z0-9_-]{11}$/.test(vid) && !seen.has(vid) && durSec >= 120 && durSec <= 450 && !BAD_TITLE_RE.test(title)) {
+      seen.add(vid);
+      out.push(vid);
+    }
+    return;
+  }
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length && out.length < 25; i++) collectSearchVideoIds(node[i], seen, out);
+  } else {
+    for (const k of Object.keys(node)) {
+      if (out.length >= 25) break;
+      collectSearchVideoIds(node[k], seen, out);
+    }
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -80,7 +114,7 @@ export default {
       const headers = {
         'content-type': 'application/json; charset=utf-8',
         'access-control-allow-origin': '*',
-        'cache-control': 'public, max-age=300'
+        'cache-control': 'no-store'
       };
 
       if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
@@ -88,30 +122,45 @@ export default {
       }
 
       try {
-        const ytRes = await fetch('https://www.youtube.com/youtubei/v1/next?prettyPrint=false', {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-            'origin': 'https://www.youtube.com',
-            'referer': 'https://www.youtube.com/watch?v=' + videoId
-          },
-          body: JSON.stringify({
-            videoId: videoId,
-            context: {
-              client: {
-                clientName: 'WEB',
-                clientVersion: '2.20240501.00.00',
-                hl: lang === 'de' ? 'de' : 'en',
-                gl: lang === 'de' ? 'DE' : 'US'
-              }
-            }
-          })
-        });
-        const data = await ytRes.json();
         const found = [];
         const seen = new Set([videoId]);
-        collectMusicVideoIds(data, seen, found);
+        if (lang === 'de') {
+          const q = DE_QUERIES[Math.floor(Math.random() * DE_QUERIES.length)];
+          const sRes = await fetch('https://www.youtube.com/youtubei/v1/search?prettyPrint=false', {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+              'origin': 'https://www.youtube.com'
+            },
+            body: JSON.stringify({
+              query: q,
+              context: {
+                client: { clientName: 'WEB', clientVersion: '2.20240501.00.00', hl: 'de', gl: 'DE' }
+              }
+            })
+          });
+          const sData = await sRes.json();
+          collectSearchVideoIds(sData, seen, found);
+        } else {
+          const ytRes = await fetch('https://www.youtube.com/youtubei/v1/next?prettyPrint=false', {
+            method: 'POST',
+            headers: {
+              'content-type': 'application/json',
+              'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+              'origin': 'https://www.youtube.com',
+              'referer': 'https://www.youtube.com/watch?v=' + videoId
+            },
+            body: JSON.stringify({
+              videoId: videoId,
+              context: {
+                client: { clientName: 'WEB', clientVersion: '2.20240501.00.00', hl: 'en', gl: 'US' }
+              }
+            })
+          });
+          const data = await ytRes.json();
+          collectMusicVideoIds(data, seen, found);
+        }
         return new Response(JSON.stringify({ ok: true, videoIds: found }), { status: 200, headers });
       } catch (err) {
         return new Response(JSON.stringify({ ok: false, videoIds: [] }), { status: 500, headers });

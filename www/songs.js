@@ -2223,9 +2223,17 @@
           }
         }
         if (batch.length > 0) {
+          var activeLang = getActiveLang();
           var results = await Promise.all(batch.map(function (candVid) {
             return pipeline.resolveAndCacheTrack({ videoId: candVid }, { skipTranslate: false })
-              .then(function (res) { return res && res.ok && res.track ? { candVid: candVid, res: res } : null; })
+              .then(function (res) {
+                if (!res || !res.ok || !res.track || !Array.isArray(res.track.lines) || !res.track.lines.length) return null;
+                var sampleText = res.track.lines.slice(0, 12).map(function (l) { return l.text || ''; }).join(' ').toLowerCase();
+                var isDe = /[äöüß]/.test(sampleText) || ((sampleText.match(/\b(ich|nicht|und|der|die|das|ein|eine|du|bist|ist|wir|für|mit|aber|auch|mich|dich|mein|dein|liebe|herz|welt|nacht|zeit)\b/g) || []).length >= 3);
+                if (activeLang === 'de' && !isDe) return null;
+                if (activeLang === 'en' && isDe) return null;
+                return { candVid: candVid, res: res };
+              })
               .catch(function () { return null; });
           }));
           var winner = results.find(Boolean) || null;
