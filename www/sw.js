@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lanork-v7';
+const CACHE_NAME = 'lanork-v8';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -109,29 +109,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static JS/CSS/PNG/SVG assets: Stale-While-Revalidate
+  // Static JS/CSS/PNG/SVG assets: Network-First so updates apply immediately, cache fallback offline
   if (STATIC_EXT_RE.test(url.pathname)) {
     event.respondWith(
-      caches.match(request, { ignoreSearch: true }).then((cached) => {
-        const networkFetch = fetch(request)
-          .then((res) => {
-            if (res && res.status === 200) {
-              const clone = res.clone();
-              caches.open(CACHE_NAME).then((c) => c.put(request, clone)).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => null);
-
-        if (cached) {
-          event.waitUntil(networkFetch);
-          return cached;
-        }
-
-        return networkFetch.then(
-          (res) => res || new Response('', { status: 503, statusText: 'Offline' })
-        );
-      })
+      fetch(request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, clone)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() =>
+          caches
+            .match(request, { ignoreSearch: true })
+            .then((cached) => cached || new Response('', { status: 503, statusText: 'Offline' }))
+        )
     );
     return;
   }
