@@ -497,15 +497,19 @@
         if (activeSongId === song.id) renderLyricsStage();
       }
       try {
+        var ytDurNow = 0;
+        if (song.source === 'youtube' && activeSongId === song.id && ytPlayer && ytPlayerReady && typeof ytPlayer.getDuration === 'function') {
+          try { ytDurNow = Math.round(Number(ytPlayer.getDuration()) || 0); } catch (_) {}
+        }
         var res = await global.LanorkLyricsPipeline.resolveAndCacheTrack({
           id: song.id,
           videoId: song.videoId,
           title: song.title,
           artist: song.artist,
           lrclibQuery: song.lrclibQuery,
-          durationSec: song.durationSec,
+          durationSec: ytDurNow > 30 ? ytDurNow : song.durationSec,
           level: song.level
-        });
+        }, { forceRefresh: Boolean(options && options.forceRefresh) });
         if (!silent && lyricsLoadingId === song.id) lyricsLoadingId = null;
 
         if (res && res.ok) {
@@ -515,7 +519,8 @@
             lines = extractLinesFromRecord(afterDb);
           }
           if (lines && lines.length) {
-            lyricsCache[song.id] = { lines: lines, source: 'pipeline' };
+            var lrcDur = Number((res.track && res.track.durationSec) || (res.track && res.track.duration) || song.durationSec || 0);
+            lyricsCache[song.id] = { lines: lines, source: 'pipeline', lrcDurationSec: lrcDur };
             delete lyricsLoadError[song.id];
             if (global.LanorkMediaDB && typeof global.LanorkMediaDB.saveLyrics === 'function') {
               try {
@@ -524,10 +529,14 @@
                   videoId: song.videoId,
                   title: song.title,
                   artist: song.artist,
+                  durationSec: lrcDur,
                   lines: lines,
                   savedAt: Date.now()
                 });
               } catch (_) {}
+            }
+            if (activeSongId === song.id) {
+              autoAlignWithYouTubeDuration(song);
             }
             if (!silent && activeSongId === song.id) {
               renderLyricsStage();
@@ -553,6 +562,30 @@
       }
     }
     return null;
+  }
+
+  function autoAlignWithYouTubeDuration(song) {
+    if (!song || song.source !== 'youtube') return;
+    if (!ytPlayer || !ytPlayerReady || typeof ytPlayer.getDuration !== 'function') return;
+    var ytDur = 0;
+    try { ytDur = Number(ytPlayer.getDuration()) || 0; } catch (_) {}
+    if (ytDur < 30) return;
+
+    var cached = lyricsCache[song.id];
+    var lrcDur = (cached && Number(cached.lrcDurationSec)) || Number(song.durationSec) || 0;
+    if (!lrcDur && cached && cached.lines && cached.lines.length) {
+      lrcDur = Math.round((Number(cached.lines[cached.lines.length - 1].endMs) || 0) / 1000);
+    }
+    if (lrcDur < 30) return;
+
+    var diffSec = ytDur - lrcDur;
+    // Only auto-adjust if user hasn't manually set an offset yet
+    if (Math.abs(getSongOffsetMs(song.id)) < 50 && diffSec >= 4 && diffSec <= 75) {
+      var autoOffsetMs = -Math.round(diffSec * 1000);
+      setSongOffsetMs(song.id, autoOffsetMs);
+      var nudgeValEl = rootContainer ? rootContainer.querySelector('#song-nudge-val') : null;
+      if (nudgeValEl) nudgeValEl.textContent = formatOffset(autoOffsetMs);
+    }
   }
 
   function getNextSongInQueue(currentId) {
@@ -1506,6 +1539,7 @@
               if (ev.data === YTState.PLAYING) {
                 ytErrorRetryMap[song.id] = 0;
                 stopMainAudio();
+                autoAlignWithYouTubeDuration(song);
                 try { getSyncClock().reset(getRawCurrentTimeSec()); } catch (_) {}
                 startSyncLoop();
                 updatePlayButtonUI(true);
