@@ -69,7 +69,28 @@
   var ytAutoDiscover = true;
   var ephemeralDiscoverySongs = Object.create(null);
   var discoveryVideoQueue = [];
-  var discoveredSeenIds = Object.create(null);
+  var SEEN_VIDS_KEY = 'lanork_seen_vids_v1';
+  var discoveredSeenIds = (function () {
+    try {
+      var raw = localStorage.getItem(SEEN_VIDS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    return Object.create(null);
+  })();
+  function markVideoSeen(vid) {
+    if (!vid) return;
+    discoveredSeenIds[vid] = true;
+    try {
+      var keys = Object.keys(discoveredSeenIds);
+      if (keys.length > 300) {
+        for (var i = 0; i < 100; i++) delete discoveredSeenIds[keys[i]];
+      }
+      localStorage.setItem(SEEN_VIDS_KEY, JSON.stringify(discoveredSeenIds));
+    } catch (_) {}
+  }
   var discoveryBusy = false;
 
   // =========================================================================
@@ -2203,27 +2224,28 @@
     try {
       var current = findSongById(activeSongId);
       if (current && current.videoId) {
-        discoveredSeenIds[current.videoId] = true;
+        markVideoSeen(current.videoId);
       }
 
-      // 1) Eğer YouTube Radyo kuyruğu boşsa mevcut şarkıdan gerçek YouTube önerilerini çek
-      if (discoveryVideoQueue.length < 3 && current && current.videoId && navigator.onLine !== false) {
+      // 1) Eğer YouTube Radyo kuyruğu azsa mevcut şarkıdan gerçek YouTube önerilerini çek
+      if (discoveryVideoQueue.length < 6 && current && current.videoId && navigator.onLine !== false) {
         await refillYouTubeRadioQueue(current.videoId);
       }
 
-      // 2) Önce YouTube Radyo kuyruğundan sözü senkronlu canlı şarkı dene (4'lü paralel hızlı arama)
+      // 2) Önce YouTube Radyo kuyruğundan sözü senkronlu canlı şarkı dene (en fazla 2 tur x 4'lü paralel)
       var pipeline = global.LanorkLyricsPipeline;
       if (discoveryVideoQueue.length > 0 && pipeline && typeof pipeline.resolveAndCacheTrack === 'function' && navigator.onLine !== false) {
-        var batch = [];
-        while (batch.length < 4 && discoveryVideoQueue.length > 0) {
-          var v = discoveryVideoQueue.shift();
-          if (v && !discoveredSeenIds[v]) {
-            discoveredSeenIds[v] = true;
-            batch.push(v);
+        var activeLang = getActiveLang();
+        for (var round = 0; round < 2 && discoveryVideoQueue.length > 0; round++) {
+          var batch = [];
+          while (batch.length < 4 && discoveryVideoQueue.length > 0) {
+            var v = discoveryVideoQueue.shift();
+            if (v && !discoveredSeenIds[v]) {
+              markVideoSeen(v);
+              batch.push(v);
+            }
           }
-        }
-        if (batch.length > 0) {
-          var activeLang = getActiveLang();
+          if (!batch.length) continue;
           var results = await Promise.all(batch.map(function (candVid) {
             return pipeline.resolveAndCacheTrack({ videoId: candVid }, { skipTranslate: false })
               .then(function (res) {
