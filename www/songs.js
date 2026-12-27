@@ -2175,9 +2175,12 @@
 
   function refillYouTubeRadioQueue(seedVideoId) {
     if (!seedVideoId) return Promise.resolve();
-    return fetchPlaylistVideoIds('RD' + seedVideoId)
-      .then(function (ids) {
-        if (!Array.isArray(ids)) return;
+    var lang = getActiveLang();
+    var apiUrl = '/api/discover?v=' + encodeURIComponent(seedVideoId) + '&lang=' + encodeURIComponent(lang);
+    return fetch(apiUrl)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        var ids = data && Array.isArray(data.videoIds) ? data.videoIds : [];
         for (var i = 0; i < ids.length; i++) {
           var vid = ids[i];
           if (vid && vid !== seedVideoId && !discoveredSeenIds[vid] && discoveryVideoQueue.indexOf(vid) === -1) {
@@ -2203,9 +2206,9 @@
         discoveredSeenIds[current.videoId] = true;
       }
 
-      // 1) Eğer YouTube Radyo kuyruğu boşsa mevcut şarkıdan RD mix çek (YouTube mantığı)
+      // 1) Eğer YouTube Radyo kuyruğu boşsa mevcut şarkıdan gerçek YouTube önerilerini çek
       if (discoveryVideoQueue.length < 3 && current && current.videoId && navigator.onLine !== false) {
-        refillYouTubeRadioQueue(current.videoId);
+        await refillYouTubeRadioQueue(current.videoId);
       }
 
       // 2) Önce YouTube Radyo kuyruğundan sözü senkronlu canlı şarkı dene (en fazla 3 aday)
