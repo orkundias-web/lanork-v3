@@ -1573,7 +1573,12 @@
                 mountYouTubePlayer(song, ytPlayPending);
                 return;
               }
-              if (code === 153 || code === 101 || code === 150) {
+              if (code === 100 || code === 101 || code === 150) {
+                toast('Bu video YouTube\'da kullanılamıyor, sonraki şarkıya geçiliyor...');
+                handleTrackEnded();
+                return;
+              }
+              if (code === 153) {
                 activateYouTubeAudioFallback(song, code);
                 return;
               }
