@@ -16,31 +16,35 @@ export default {
       }
 
       try {
-        const ytRes = await fetch('https://www.youtube.com/watch?v=' + videoId, {
+        const ytRes = await fetch('https://www.youtube.com/youtubei/v1/next?prettyPrint=false', {
+          method: 'POST',
           headers: {
+            'content-type': 'application/json',
             'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
-            'accept-language': lang === 'de' ? 'de-DE,de;q=0.9,en;q=0.5' : 'en-US,en;q=0.9'
-          }
+            'origin': 'https://www.youtube.com',
+            'referer': 'https://www.youtube.com/watch?v=' + videoId
+          },
+          body: JSON.stringify({
+            videoId: videoId,
+            context: {
+              client: {
+                clientName: 'WEB',
+                clientVersion: '2.20240501.00.00',
+                hl: lang === 'de' ? 'de' : 'en',
+                gl: lang === 'de' ? 'DE' : 'US'
+              }
+            }
+          })
         });
-        const html = await ytRes.text();
+        const text = await ytRes.text();
         const found = [];
         const seen = new Set([videoId]);
-        // Extract related video IDs from YouTube compactVideoRenderer / lockupViewModel
-        const re = /"compactVideoRenderer":\{"videoId":"([a-zA-Z0-9_-]{11})"/g;
+        const re = /"videoId":"([a-zA-Z0-9_-]{11})"/g;
         let m;
-        while ((m = re.exec(html)) !== null && found.length < 25) {
+        while ((m = re.exec(text)) !== null && found.length < 30) {
           if (!seen.has(m[1])) {
             seen.add(m[1]);
             found.push(m[1]);
-          }
-        }
-        if (found.length < 5) {
-          const re2 = /"videoId":"([a-zA-Z0-9_-]{11})"/g;
-          while ((m = re2.exec(html)) !== null && found.length < 25) {
-            if (!seen.has(m[1])) {
-              seen.add(m[1]);
-              found.push(m[1]);
-            }
           }
         }
         return new Response(JSON.stringify({ ok: true, videoIds: found }), { status: 200, headers });
