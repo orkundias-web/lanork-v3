@@ -1,3 +1,47 @@
+function parseLengthSec(str) {
+  if (!str || typeof str !== 'string') return 0;
+  const parts = str.trim().split(':').map(Number);
+  if (parts.some((n) => !Number.isFinite(n))) return 0;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return 0;
+}
+
+const BAD_TITLE_RE = /(#shorts|\bshorts\b|\bmr\.?\s*bean\b|\bcartoon\b|\btrailer\b|\breaction\b|\bfull album\b|\b1 hour\b|\bplaylist\b|\bcompilation\b|\bkinderlieder\b)/i;
+
+function collectMusicVideoIds(node, seen, out) {
+  if (!node || typeof node !== 'object' || out.length >= 25) return;
+  if (node.compactVideoRenderer && typeof node.compactVideoRenderer === 'object') {
+    const cvr = node.compactVideoRenderer;
+    const vid = cvr.videoId;
+    const title = (cvr.title && (cvr.title.simpleText || (cvr.title.runs && cvr.title.runs[0] && cvr.title.runs[0].text))) || '';
+    const lenText = (cvr.lengthText && cvr.lengthText.simpleText) || '';
+    const durSec = parseLengthSec(lenText);
+    if (
+      vid &&
+      /^[a-zA-Z0-9_-]{11}$/.test(vid) &&
+      !seen.has(vid) &&
+      durSec >= 90 &&
+      durSec <= 450 &&
+      !BAD_TITLE_RE.test(title)
+    ) {
+      seen.add(vid);
+      out.push(vid);
+    }
+    return;
+  }
+  if (Array.isArray(node)) {
+    for (let i = 0; i < node.length && out.length < 25; i++) {
+      collectMusicVideoIds(node[i], seen, out);
+    }
+  } else {
+    for (const k of Object.keys(node)) {
+      if (out.length >= 25) break;
+      collectMusicVideoIds(node[k], seen, out);
+    }
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -36,17 +80,10 @@ export default {
             }
           })
         });
-        const text = await ytRes.text();
+        const data = await ytRes.json();
         const found = [];
         const seen = new Set([videoId]);
-        const re = /"videoId":"([a-zA-Z0-9_-]{11})"/g;
-        let m;
-        while ((m = re.exec(text)) !== null && found.length < 30) {
-          if (!seen.has(m[1])) {
-            seen.add(m[1]);
-            found.push(m[1]);
-          }
-        }
+        collectMusicVideoIds(data, seen, found);
         return new Response(JSON.stringify({ ok: true, videoIds: found }), { status: 200, headers });
       } catch (err) {
         return new Response(JSON.stringify({ ok: false, videoIds: [] }), { status: 500, headers });
